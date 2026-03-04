@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-finance",
+      "description": "Abstract financial data visualization",
+      "imageUrl": "https://images.unsplash.com/photo-1590309427055-e667fa5a5281?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxmaW5hbmNlJTIwdGVjaG5vbG9neXxlbnwwfHx8fDE3NzI1NTM0ODZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "finance technology"
+    },
+    {
+      "id": "dashboard-preview",
+      "description": "Modern dark mode financial dashboard",
+      "imageUrl": "https://images.unsplash.com/photo-1748366465774-aaa2160fe78d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZGFzaGJvYXJkJTIwc29mdHdhcmV8ZW58MHx8fHwxNzcyNTI2MjA3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "dashboard software"
+    }
+  ]
 }
