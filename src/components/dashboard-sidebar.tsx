@@ -20,7 +20,7 @@ import {
   Trash2,
   X
 } from 'lucide-react';
-import Link from 'link';
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import {
   Sidebar,
