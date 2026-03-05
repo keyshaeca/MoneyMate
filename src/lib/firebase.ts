@@ -1,18 +1,17 @@
-
-import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { initializeApp, getApps } from "firebase/app";
+import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "dummy-key",
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "dummy-domain",
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "dummy-project",
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "dummy-bucket",
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "dummy-sender",
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "dummy-app",
+  apiKey: "AIzaSyDBA-0bdeTKBTHLqjeyHoryRM8zynwVKN8",
+  authDomain: "moneymate-382b4.firebaseapp.com",
+  projectId: "moneymate-382b4",
+  storageBucket: "moneymate-382b4.firebasestorage.app",
+  messagingSenderId: "283041110856",
+  appId: "1:283041110856:web:1e69ff0c704c8a008fb17d"
 };
 
-const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
 const auth = getAuth(app);
 const db = getFirestore(app);
 
