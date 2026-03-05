@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { DashboardSidebar } from '@/components/dashboard-sidebar';
 import { Loader2 } from 'lucide-react';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { UserNav } from '@/components/user-nav';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, profile, loading } = useAuth();
@@ -41,18 +41,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <SidebarTrigger className="text-slate-600 hover:bg-slate-100 h-9 w-9" />
               <span className="font-bold text-lg">MoneyMate</span>
             </div>
-            <div className="flex items-center gap-4">
-              <div className="hidden md:flex flex-col items-end">
-                <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Selamat Datang</span>
-                <span className="text-xs font-bold">{profile?.name}</span>
-              </div>
-              <Avatar className="w-8 h-8">
-                <AvatarImage src={profile?.photoURL} />
-                <AvatarFallback className="bg-secondary text-secondary-foreground text-[10px] font-bold">
-                  {profile?.name?.charAt(0)}
-                </AvatarFallback>
-              </Avatar>
-            </div>
+            <UserNav />
           </header>
 
           <main className="flex-1 p-6 md:p-8 overflow-y-auto">

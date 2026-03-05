@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { DashboardSidebar } from '@/components/dashboard-sidebar';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { UserNav } from '@/components/user-nav';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, profile, loading } = useAuth();
@@ -41,18 +41,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <SidebarTrigger className="text-slate-600 hover:text-primary" />
               <span className="font-headline font-bold text-lg text-slate-800">MoneyMate Admin</span>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="hidden md:flex flex-col items-end">
-                <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Admin</span>
-                <span className="text-xs font-bold">{profile?.name}</span>
-              </div>
-              <Avatar className="w-8 h-8">
-                <AvatarImage src={profile?.photoURL} />
-                <AvatarFallback className="bg-primary text-primary-foreground text-[10px] font-bold">
-                  {profile?.name?.charAt(0)}
-                </AvatarFallback>
-              </Avatar>
-            </div>
+            <UserNav />
           </header>
 
           <main className="flex-1 p-6 md:p-10 overflow-y-auto">
