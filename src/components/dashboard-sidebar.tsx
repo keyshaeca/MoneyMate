@@ -223,7 +223,6 @@ export function DashboardSidebar() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem 
                   onSelect={(e) => {
-                    e.preventDefault();
                     handleAvatarClick();
                   }} 
                   className="cursor-pointer"
@@ -234,8 +233,7 @@ export function DashboardSidebar() {
                 {profile?.photoURL && (
                   <DropdownMenuItem 
                     onSelect={(e) => {
-                      e.preventDefault();
-                      setIsPreviewOpen(true);
+                      setTimeout(() => setIsPreviewOpen(true), 100);
                     }} 
                     className="cursor-pointer"
                   >
@@ -246,7 +244,6 @@ export function DashboardSidebar() {
                 {profile?.photoURL && (
                   <DropdownMenuItem 
                     onSelect={(e) => {
-                      e.preventDefault();
                       handleDeletePhoto();
                     }} 
                     className="cursor-pointer text-destructive focus:text-destructive"
@@ -275,7 +272,7 @@ export function DashboardSidebar() {
 
       {isPreviewOpen && (
         <div 
-          className="fixed inset-0 z-[9999] bg-black/80 flex flex-col items-center justify-center p-6 animate-in fade-in duration-200"
+          className="fixed inset-0 z-[9999] bg-black/90 flex flex-col items-center justify-center p-6 animate-in fade-in duration-300"
           onClick={() => setIsPreviewOpen(false)}
         >
           <div 
@@ -289,18 +286,18 @@ export function DashboardSidebar() {
             />
             <button 
               onClick={() => setIsPreviewOpen(false)}
-              className="absolute top-4 right-4 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors"
+              className="absolute top-4 right-4 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors z-50"
             >
               <X className="w-6 h-6" />
             </button>
           </div>
-          <p className="text-white mt-8 font-headline font-bold text-xl">{profile?.name}</p>
+          <p className="text-white mt-8 font-headline font-bold text-2xl">{profile?.name}</p>
           <Button 
             variant="outline" 
             className="mt-6 rounded-full px-8 bg-white/10 text-white border-white/20 hover:bg-white/20"
             onClick={() => setIsPreviewOpen(false)}
           >
-            Tutup
+            Tutup Preview
           </Button>
         </div>
       )}
