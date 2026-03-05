@@ -14,12 +14,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.push('/login');
+    if (!loading) {
+      if (!user) {
+        router.push('/login');
+      } else if (profile?.role === 'admin') {
+        router.push('/admin');
+      }
     }
-  }, [user, loading, router]);
+  }, [user, profile, loading, router]);
 
-  if (loading || !user) {
+  if (loading || !user || profile?.role === 'admin') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Loader2 className="w-10 h-10 animate-spin text-primary" />
