@@ -1,8 +1,11 @@
 "use client";
 
+import { useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
-import { auth } from '@/lib/firebase';
+import { auth, db, storage } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { doc, updateDoc } from 'firebase/firestore';
 import { useRouter, usePathname } from 'next/navigation';
 import { 
   Wallet, 
@@ -12,7 +15,8 @@ import {
   Users, 
   LogOut,
   ChevronRight,
-  Heart
+  Camera,
+  Loader2
 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -29,15 +33,57 @@ import {
   SidebarGroupLabel,
 } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useToast } from '@/hooks/use-toast';
 
 export function DashboardSidebar() {
   const { profile } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const { toast } = useToast();
 
   const handleLogout = async () => {
     await signOut(auth);
     router.push('/login');
+  };
+
+  const handleAvatarClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !profile) return;
+
+    // Basic validation
+    if (!file.type.startsWith('image/')) {
+      toast({ variant: "destructive", title: "Format Salah", description: "Silakan pilih file gambar." });
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast({ variant: "destructive", title: "File Terlalu Besar", description: "Maksimal ukuran gambar adalah 2MB." });
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const storageRef = ref(storage, `avatars/${profile.uid}`);
+      await uploadBytes(storageRef, file);
+      const downloadURL = await getDownloadURL(storageRef);
+      
+      await updateDoc(doc(db, 'users', profile.uid), {
+        photoURL: downloadURL
+      });
+
+      toast({ title: "Berhasil", description: "Foto profil telah diperbarui." });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Gagal", description: "Terjadi kesalahan saat mengunggah gambar." });
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   const isAdmin = profile?.role === 'admin';
@@ -104,13 +150,38 @@ export function DashboardSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="p-6 space-y-4">
-        <div className="p-4 bg-slate-50 rounded-lg border flex flex-col items-center text-center">
-          <div className="w-10 h-10 bg-secondary rounded-full flex items-center justify-center mb-2 text-secondary-foreground font-bold text-sm">
-            {profile?.name?.charAt(0) || 'U'}
+        <div 
+          className="p-4 bg-slate-50 rounded-2xl border flex flex-col items-center text-center cursor-pointer hover:bg-slate-100 transition-colors group relative"
+          onClick={handleAvatarClick}
+        >
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            className="hidden" 
+            accept="image/*" 
+            onChange={handleFileChange}
+          />
+          
+          <div className="relative mb-2">
+            <Avatar className="w-12 h-12 border-2 border-white shadow-sm">
+              <AvatarImage src={profile?.photoURL} />
+              <AvatarFallback className="bg-secondary text-secondary-foreground font-bold text-lg">
+                {profile?.name?.charAt(0) || 'U'}
+              </AvatarFallback>
+            </Avatar>
+            <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+              {isUploading ? <Loader2 className="w-4 h-4 text-white animate-spin" /> : <Camera className="w-4 h-4 text-white" />}
+            </div>
           </div>
+
           <p className="font-bold text-slate-900 text-xs truncate w-full">{profile?.name || 'User'}</p>
           <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-widest mt-1">{profile?.role}</span>
+          
+          <div className="absolute top-2 right-2 text-[8px] font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+            Edit
+          </div>
         </div>
+
         <Button 
           variant="ghost" 
           className="w-full justify-start gap-3 rounded-lg hover:bg-destructive/10 hover:text-destructive text-slate-600 font-semibold h-10 px-3"
