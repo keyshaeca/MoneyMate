@@ -78,7 +78,7 @@ export default function RegisterPage() {
   return (
     <div className="h-screen w-full flex bg-slate-50/50 font-body overflow-hidden">
       {/* Left Side: Illustration (Desktop Only) */}
-      <div className="hidden lg:flex flex-1 bg-gradient-to-br from-secondary/10 via-white to-primary/5 relative items-center justify-center p-16">
+      <div className="hidden lg:flex flex-1 bg-gradient-to-br from-secondary/10 via-white to-primary/10 relative items-center justify-center p-16">
         <div className="absolute top-[-5%] left-[-5%] w-[50%] h-[50%] bg-white/60 rounded-full blur-[120px]" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[55%] h-[55%] bg-secondary/10 rounded-full blur-[120px]" />
         
@@ -88,10 +88,10 @@ export default function RegisterPage() {
             <div className="flex justify-center gap-1.5">
               {[1, 2, 3].map(i => <Star key={i} className="w-5 h-5 text-secondary-foreground fill-secondary-foreground" />)}
             </div>
-            <h2 className="text-4xl font-headline font-bold text-slate-800 leading-tight">
+            <h2 className="text-3xl font-headline font-bold text-slate-800 leading-tight">
               Mulai Langkah <span className="text-secondary-foreground">Cerdasmu</span> Hari Ini.
             </h2>
-            <p className="text-slate-400 font-medium text-lg">
+            <p className="text-slate-400 font-medium text-base">
               Bangun masa depan finansial yang lebih cerah bersama MoneyMate.
             </p>
           </div>
@@ -99,19 +99,19 @@ export default function RegisterPage() {
       </div>
 
       {/* Right Side: Form */}
-      <div className="flex-1 flex flex-col items-center justify-center p-6 lg:p-12">
-        <div className="w-full max-w-md bg-white p-8 lg:p-12 rounded-[2.5rem] shadow-xl shadow-slate-200/60 border border-slate-100 animate-in fade-in slide-in-from-top-4 duration-500">
-          <div className="space-y-2 text-center mb-8">
-            <div className="flex justify-center mb-6">
-              <div className="w-14 h-14 bg-secondary/20 rounded-2xl flex items-center justify-center">
-                <Wallet className="text-secondary-foreground w-7 h-7" />
+      <div className="flex-1 flex flex-col items-center justify-center p-4 lg:p-8">
+        <div className="w-full max-w-md bg-white p-6 lg:p-10 rounded-[2.5rem] shadow-xl shadow-slate-200/60 border border-slate-100 animate-in fade-in slide-in-from-top-4 duration-500">
+          <div className="space-y-1 text-center mb-6">
+            <div className="flex justify-center mb-4">
+              <div className="w-12 h-12 bg-secondary/20 rounded-2xl flex items-center justify-center">
+                <Wallet className="text-secondary-foreground w-6 h-6" />
               </div>
             </div>
-            <h1 className="text-3xl font-headline font-bold text-slate-900 tracking-tight">Buat Akun ✨</h1>
-            <p className="text-slate-400 font-medium">Lengkapi data untuk mulai mencatat.</p>
+            <h1 className="text-2xl lg:text-3xl font-headline font-bold text-slate-900 tracking-tight">Buat Akun ✨</h1>
+            <p className="text-sm text-slate-400 font-medium">Lengkapi data untuk mulai mencatat.</p>
           </div>
 
-          <form onSubmit={handleRegister} className="space-y-4">
+          <form onSubmit={handleRegister} className="space-y-3">
             <div className="space-y-1.5">
               <Label htmlFor="name" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Nama Lengkap</Label>
               <Input 
@@ -119,7 +119,7 @@ export default function RegisterPage() {
                 placeholder="Nama Anda" 
                 value={name} 
                 onChange={(e) => setName(e.target.value)} 
-                className="h-12 bg-white border-slate-200 rounded-2xl focus:ring-secondary/20 focus:border-secondary transition-all px-4"
+                className="h-11 bg-white border-slate-300 rounded-2xl focus:ring-secondary/20 focus:border-secondary transition-all px-4"
                 required 
               />
             </div>
@@ -131,7 +131,7 @@ export default function RegisterPage() {
                 placeholder="nama@email.com" 
                 value={email} 
                 onChange={(e) => setEmail(e.target.value)} 
-                className="h-12 bg-white border-slate-200 rounded-2xl focus:ring-secondary/20 focus:border-secondary transition-all px-4"
+                className="h-11 bg-white border-slate-300 rounded-2xl focus:ring-secondary/20 focus:border-secondary transition-all px-4"
                 required 
               />
             </div>
@@ -144,26 +144,26 @@ export default function RegisterPage() {
                   placeholder="Min. 6 karakter"
                   value={password} 
                   onChange={(e) => setPassword(e.target.value)} 
-                  className="h-12 bg-white border-slate-200 rounded-2xl focus:ring-secondary/20 focus:border-secondary transition-all px-4"
+                  className="h-11 bg-white border-slate-300 rounded-2xl focus:ring-secondary/20 focus:border-secondary transition-all px-4"
                   required 
                   minLength={6}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-secondary-foreground transition-colors"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-secondary-foreground transition-colors"
                 >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
-            <Button type="submit" className="w-full h-14 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-2xl shadow-lg shadow-primary/20 transition-all active:scale-95 text-lg mt-6" disabled={isLoading}>
+            <Button type="submit" className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-2xl shadow-lg shadow-primary/20 transition-all active:scale-95 text-lg mt-4" disabled={isLoading}>
               {isLoading ? <Loader2 className="animate-spin mr-2 h-5 w-5" /> : null}
               Daftar Sekarang
             </Button>
           </form>
 
-          <div className="text-center space-y-4 pt-6">
+          <div className="text-center space-y-3 pt-4">
             <p className="text-sm text-slate-400 font-medium">
               Sudah punya akun?{' '}
               <Link href="/login" className="text-primary font-bold hover:underline">

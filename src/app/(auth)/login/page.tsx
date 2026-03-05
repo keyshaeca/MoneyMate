@@ -60,20 +60,20 @@ export default function LoginPage() {
   return (
     <div className="h-screen w-full flex bg-slate-50/50 font-body overflow-hidden">
       {/* Left Side: Form */}
-      <div className="flex-1 flex flex-col items-center justify-center p-6 lg:p-12">
-        <div className="w-full max-w-md bg-white p-8 lg:p-12 rounded-[2.5rem] shadow-xl shadow-slate-200/60 border border-slate-100 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <div className="space-y-2 text-center mb-10">
-            <div className="flex justify-center mb-6">
-              <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center">
-                <Wallet className="text-primary w-7 h-7" />
+      <div className="flex-1 flex flex-col items-center justify-center p-4 lg:p-8">
+        <div className="w-full max-w-md bg-white p-6 lg:p-10 rounded-[2.5rem] shadow-xl shadow-slate-200/60 border border-slate-100 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="space-y-1 text-center mb-6">
+            <div className="flex justify-center mb-4">
+              <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
+                <Wallet className="text-primary w-6 h-6" />
               </div>
             </div>
-            <h1 className="text-3xl font-headline font-bold text-slate-900 tracking-tight">Halo Lagi! 👋</h1>
-            <p className="text-slate-400 font-medium">Kelola keuanganmu dengan lebih ceria.</p>
+            <h1 className="text-2xl lg:text-3xl font-headline font-bold text-slate-900 tracking-tight">Halo Lagi! 👋</h1>
+            <p className="text-sm text-slate-400 font-medium">Kelola keuanganmu dengan lebih ceria.</p>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-6">
-            <div className="space-y-2">
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div className="space-y-1.5">
               <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Email Address</Label>
               <Input 
                 id="email" 
@@ -81,11 +81,11 @@ export default function LoginPage() {
                 placeholder="nama@email.com" 
                 value={email} 
                 onChange={(e) => setEmail(e.target.value)} 
-                className="h-12 bg-white border-slate-200 rounded-2xl focus:ring-primary/20 focus:border-primary transition-all px-4"
+                className="h-11 bg-white border-slate-300 rounded-2xl focus:ring-primary/20 focus:border-primary transition-all px-4"
                 required 
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="password" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Password</Label>
               <div className="relative">
                 <Input 
@@ -93,25 +93,25 @@ export default function LoginPage() {
                   type={showPassword ? "text" : "password"} 
                   value={password} 
                   onChange={(e) => setPassword(e.target.value)} 
-                  className="h-12 bg-white border-slate-200 rounded-2xl focus:ring-primary/20 focus:border-primary transition-all px-4"
+                  className="h-11 bg-white border-slate-300 rounded-2xl focus:ring-primary/20 focus:border-primary transition-all px-4"
                   required 
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-primary transition-colors"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary transition-colors"
                 >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
-            <Button type="submit" className="w-full h-14 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-2xl shadow-lg shadow-primary/20 transition-all active:scale-95 text-lg mt-4" disabled={isLoading}>
+            <Button type="submit" className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-2xl shadow-lg shadow-primary/20 transition-all active:scale-95 text-lg mt-2" disabled={isLoading}>
               {isLoading ? <Loader2 className="animate-spin mr-2 h-5 w-5" /> : null}
               Masuk Sekarang
             </Button>
           </form>
 
-          <div className="text-center space-y-4 pt-8">
+          <div className="text-center space-y-3 pt-6">
             <p className="text-sm text-slate-400 font-medium">
               Belum punya akun?{' '}
               <Link href="/register" className="text-primary font-bold hover:underline">
@@ -126,7 +126,7 @@ export default function LoginPage() {
       </div>
 
       {/* Right Side: Illustration */}
-      <div className="hidden lg:flex flex-1 bg-gradient-to-br from-primary/5 via-white to-secondary/10 relative items-center justify-center p-16">
+      <div className="hidden lg:flex flex-1 bg-gradient-to-br from-primary/10 via-white to-secondary/20 relative items-center justify-center p-16">
         <div className="absolute top-[-10%] right-[-10%] w-[60%] h-[60%] bg-primary/5 rounded-full blur-[120px]" />
         <div className="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-secondary/10 rounded-full blur-[120px]" />
         
