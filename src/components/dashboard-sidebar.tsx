@@ -2,9 +2,8 @@
 
 import { useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
-import { auth, db, storage } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { doc, updateDoc } from 'firebase/firestore';
 import { useRouter, usePathname } from 'next/navigation';
 import { 
@@ -63,27 +62,34 @@ export function DashboardSidebar() {
       return;
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      toast({ variant: "destructive", title: "File Terlalu Besar", description: "Maksimal ukuran gambar adalah 2MB." });
+    // Firestore has a 1MB limit per document. 
+    // Base64 increases size by ~33%, so 800KB is a safe upper bound.
+    if (file.size > 800 * 1024) {
+      toast({ variant: "destructive", title: "File Terlalu Besar", description: "Maksimal ukuran gambar adalah 800KB." });
       return;
     }
 
     setIsUploading(true);
-    try {
-      const storageRef = ref(storage, `avatars/${profile.uid}`);
-      await uploadBytes(storageRef, file);
-      const downloadURL = await getDownloadURL(storageRef);
-      
-      await updateDoc(doc(db, 'users', profile.uid), {
-        photoURL: downloadURL
-      });
-
-      toast({ title: "Berhasil", description: "Foto profil telah diperbarui." });
-    } catch (error) {
-      toast({ variant: "destructive", title: "Gagal", description: "Terjadi kesalahan saat mengunggah gambar." });
-    } finally {
+    
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      const base64String = reader.result as string;
+      try {
+        await updateDoc(doc(db, 'users', profile.uid), {
+          photoURL: base64String
+        });
+        toast({ title: "Berhasil", description: "Foto profil telah diperbarui." });
+      } catch (error) {
+        toast({ variant: "destructive", title: "Gagal", description: "Gagal menyimpan foto ke database." });
+      } finally {
+        setIsUploading(false);
+      }
+    };
+    reader.onerror = () => {
+      toast({ variant: "destructive", title: "Error", description: "Gagal membaca file." });
       setIsUploading(false);
-    }
+    };
+    reader.readAsDataURL(file);
   };
 
   const isAdmin = profile?.role === 'admin';
