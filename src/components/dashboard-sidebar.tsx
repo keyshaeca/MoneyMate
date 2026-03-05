@@ -222,7 +222,7 @@ export function DashboardSidebar() {
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleAvatarClick} className="cursor-pointer">
                 <Camera className="w-4 h-4 mr-2" />
-                <span>Ganti Foto</span>
+                <span>{profile?.photoURL ? 'Ganti Foto' : 'Tambah Foto'}</span>
               </DropdownMenuItem>
               {profile?.photoURL && (
                 <DropdownMenuItem onClick={() => setIsPreviewOpen(true)} className="cursor-pointer">

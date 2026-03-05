@@ -144,7 +144,7 @@ export function UserNav() {
             </DropdownMenuItem>
             <DropdownMenuItem onClick={handleUploadClick}>
               <Camera className="mr-2 h-4 w-4" />
-              <span>Ganti Foto</span>
+              <span>{profile?.photoURL ? 'Ganti Foto' : 'Tambah Foto'}</span>
             </DropdownMenuItem>
             {profile?.photoURL && (
               <DropdownMenuItem onClick={() => setIsPreviewOpen(true)}>
