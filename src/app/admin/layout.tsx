@@ -6,7 +6,6 @@ import { useEffect } from 'react';
 import { DashboardSidebar } from '@/components/dashboard-sidebar';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
-import { UserNav } from '@/components/user-nav';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, profile, loading } = useAuth();
@@ -41,7 +40,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <SidebarTrigger className="text-slate-600 hover:text-primary" />
               <span className="font-headline font-bold text-lg text-slate-800">MoneyMate Admin</span>
             </div>
-            <UserNav />
           </header>
 
           <main className="flex-1 p-6 md:p-10 overflow-y-auto">
