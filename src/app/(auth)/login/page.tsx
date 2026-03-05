@@ -61,7 +61,7 @@ export default function LoginPage() {
     <div className="h-screen w-full flex bg-white font-body overflow-hidden">
       {/* Left Side: Form */}
       <div className="flex-1 flex flex-col items-center justify-center p-4 lg:p-8 relative z-10">
-        <div className="w-full max-w-md bg-white p-6 lg:p-10 rounded-[2.5rem] shadow-xl shadow-slate-200/60 border border-slate-100 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="w-full max-w-md bg-white p-6 lg:p-10 rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.08)] border border-slate-100 animate-in fade-in slide-in-from-bottom-4 duration-500">
           <div className="space-y-1 text-center mb-6">
             <div className="flex justify-center mb-4">
               <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
