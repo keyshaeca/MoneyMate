@@ -31,20 +31,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-[#101315]">
+      <div className="flex min-h-screen w-full bg-background font-body">
         <DashboardSidebar />
         
         <div className="flex-1 flex flex-col">
-          {/* Top Navbar for both Mobile and Desktop triggers */}
-          <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between border-b border-white/5 bg-card/50 backdrop-blur px-6">
+          <header className="sticky top-0 z-40 flex h-20 shrink-0 items-center justify-between border-b border-primary/5 bg-white/70 backdrop-blur-md px-6">
             <div className="flex items-center gap-4">
-              <SidebarTrigger className="text-muted-foreground hover:text-white" />
-              <span className="font-headline font-bold text-lg">MoneyMate</span>
+              <SidebarTrigger className="text-primary hover:bg-primary/10 rounded-full" />
+              <span className="font-headline font-bold text-xl text-primary-foreground">MoneyMate</span>
             </div>
             <div className="flex items-center gap-4">
-              <span className="hidden md:block text-sm text-muted-foreground font-medium">
-                Selamat datang kembali, <span className="text-white">{profile?.name}</span>
-              </span>
+              <div className="hidden md:flex flex-col items-end">
+                <span className="text-xs text-slate-400 font-medium uppercase tracking-wider">Selamat datang</span>
+                <span className="text-sm text-slate-800 font-bold">{profile?.name} ✨</span>
+              </div>
             </div>
           </header>
 

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -20,7 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Trash2, PlusCircle, ArrowUpCircle, ArrowDownCircle, History, Calendar as CalendarIcon, Loader2 } from 'lucide-react';
+import { Trash2, PlusCircle, ArrowUpCircle, ArrowDownCircle, History, Calendar as CalendarIcon, Loader2, Heart } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 
@@ -36,7 +35,6 @@ export default function TransactionsPage() {
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Form State
   const [type, setType] = useState<'pemasukan' | 'pengeluaran'>('pengeluaran');
   const [nominal, setNominal] = useState('');
   const [category, setCategory] = useState('');
@@ -46,8 +44,6 @@ export default function TransactionsPage() {
   useEffect(() => {
     if (!user) return;
 
-    // Use a simpler query without orderBy to avoid composite index requirements
-    // sorting will be handled client-side for immediate real-time updates
     const q = query(
       collection(db, 'transactions'), 
       where('userId', '==', user.uid)
@@ -59,7 +55,6 @@ export default function TransactionsPage() {
         ...doc.data() 
       })) as any[];
       
-      // Sort manually by date descending
       const sortedData = data.sort((a, b) => {
         return new Date(b.date).getTime() - new Date(a.date).getTime();
       });
@@ -67,7 +62,6 @@ export default function TransactionsPage() {
       setTransactions(sortedData);
       setIsInitialLoading(false);
     }, (error) => {
-      console.error("Firestore Error:", error);
       toast({ 
         variant: "destructive", 
         title: "Error Koneksi", 
@@ -83,7 +77,7 @@ export default function TransactionsPage() {
     e.preventDefault();
     if (!user) return;
     if (!category) {
-      toast({ variant: "destructive", title: "Gagal", description: "Pilih kategori terlebih dahulu." });
+      toast({ variant: "destructive", title: "Ops!", description: "Pilih kategori dulu ya." });
       return;
     }
 
@@ -99,12 +93,12 @@ export default function TransactionsPage() {
         createdAt: new Date().toISOString()
       });
 
-      toast({ title: "Berhasil", description: "Transaksi telah ditambahkan." });
+      toast({ title: "Berhasil! ✨", description: "Transaksi kamu sudah dicatat." });
       setNominal('');
       setCategory('');
       setNote('');
     } catch (error) {
-      toast({ variant: "destructive", title: "Gagal", description: "Gagal menyimpan transaksi." });
+      toast({ variant: "destructive", title: "Yah, Gagal", description: "Coba simpan lagi ya nanti." });
     } finally {
       setIsSubmitting(false);
     }
@@ -122,22 +116,27 @@ export default function TransactionsPage() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <div className="lg:col-span-1 space-y-6">
-        <Card className="bg-card border-white/5 sticky top-24">
+        <Card className="bg-white border-none rounded-[2.5rem] sticky top-28 pastel-shadow p-4">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <PlusCircle className="w-5 h-5 text-primary" />
-              Tambah Transaksi
+            <CardTitle className="flex items-center gap-3 text-slate-800">
+              <div className="p-2 bg-primary/20 rounded-2xl">
+                <PlusCircle className="w-5 h-5 text-primary-foreground" />
+              </div>
+              Tambah Baru
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label>Tipe Transaksi</Label>
-                <div className="grid grid-cols-2 gap-2">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="space-y-3">
+                <Label className="ml-2 font-bold text-slate-500 uppercase text-[10px] tracking-widest">Tipe Transaksi</Label>
+                <div className="grid grid-cols-2 gap-3">
                   <Button 
                     type="button" 
                     variant={type === 'pemasukan' ? 'default' : 'outline'} 
-                    className={type === 'pemasukan' ? 'bg-emerald-600 hover:bg-emerald-700' : 'border-white/5'}
+                    className={cn(
+                      "rounded-full h-11 transition-all border-none",
+                      type === 'pemasukan' ? "bg-secondary text-secondary-foreground shadow-md shadow-secondary/20" : "bg-background text-slate-400"
+                    )}
                     onClick={() => setType('pemasukan')}
                   >
                     Pemasukan
@@ -145,7 +144,10 @@ export default function TransactionsPage() {
                   <Button 
                     type="button" 
                     variant={type === 'pengeluaran' ? 'default' : 'outline'} 
-                    className={type === 'pengeluaran' ? 'bg-rose-600 hover:bg-rose-700' : 'border-white/5'}
+                    className={cn(
+                      "rounded-full h-11 transition-all border-none",
+                      type === 'pengeluaran' ? "bg-destructive text-destructive-foreground shadow-md shadow-destructive/20" : "bg-background text-slate-400"
+                    )}
                     onClick={() => setType('pengeluaran')}
                   >
                     Pengeluaran
@@ -154,7 +156,7 @@ export default function TransactionsPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="nominal">Nominal (IDR)</Label>
+                <Label htmlFor="nominal" className="ml-2 font-bold text-slate-500 uppercase text-[10px] tracking-widest">Nominal (IDR)</Label>
                 <Input 
                   id="nominal" 
                   type="number" 
@@ -162,49 +164,49 @@ export default function TransactionsPage() {
                   value={nominal} 
                   onChange={(e) => setNominal(e.target.value)} 
                   required 
-                  className="bg-background border-white/10"
+                  className="bg-background border-none h-12 rounded-full px-5 focus:ring-primary/30 text-lg font-bold"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label>Kategori</Label>
+                <Label className="ml-2 font-bold text-slate-500 uppercase text-[10px] tracking-widest">Kategori</Label>
                 <Select onValueChange={setCategory} value={category}>
-                  <SelectTrigger className="bg-background border-white/10">
+                  <SelectTrigger className="bg-background border-none h-12 rounded-full px-5 focus:ring-primary/30">
                     <SelectValue placeholder="Pilih Kategori" />
                   </SelectTrigger>
-                  <SelectContent className="bg-card border-white/10 text-white">
+                  <SelectContent className="bg-white border-primary/5 rounded-2xl">
                     {CATEGORIES.map(cat => (
-                      <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                      <SelectItem key={cat} value={cat} className="rounded-xl mx-1">{cat}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="date">Tanggal</Label>
+                <Label htmlFor="date" className="ml-2 font-bold text-slate-500 uppercase text-[10px] tracking-widest">Tanggal</Label>
                 <Input 
                   id="date" 
                   type="date" 
                   value={date} 
                   onChange={(e) => setDate(e.target.value)} 
                   required 
-                  className="bg-background border-white/10"
+                  className="bg-background border-none h-12 rounded-full px-5 focus:ring-primary/30"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="note">Catatan (Opsional)</Label>
+                <Label htmlFor="note" className="ml-2 font-bold text-slate-500 uppercase text-[10px] tracking-widest">Catatan</Label>
                 <Input 
                   id="note" 
-                  placeholder="Beli kopi, Gaji bulanan, dll" 
+                  placeholder="Beli kopi, Gaji, dll" 
                   value={note} 
                   onChange={(e) => setNote(e.target.value)} 
-                  className="bg-background border-white/10"
+                  className="bg-background border-none h-12 rounded-full px-5 focus:ring-primary/30"
                 />
               </div>
 
-              <Button type="submit" className="w-full bg-primary" disabled={isSubmitting}>
-                {isSubmitting ? <Loader2 className="animate-spin" /> : "Simpan Transaksi"}
+              <Button type="submit" className="w-full bg-primary text-primary-foreground h-12 rounded-full shadow-lg shadow-primary/20 hover:bg-primary/90 font-bold" disabled={isSubmitting}>
+                {isSubmitting ? <Loader2 className="animate-spin" /> : "Simpan Sekarang ✨"}
               </Button>
             </form>
           </CardContent>
@@ -212,58 +214,64 @@ export default function TransactionsPage() {
       </div>
 
       <div className="lg:col-span-2 space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-headline font-bold flex items-center gap-2">
-            <History className="w-6 h-6 text-accent" />
-            Riwayat Transaksi
+        <div className="flex items-center justify-between px-4">
+          <h2 className="text-2xl font-headline font-bold flex items-center gap-3 text-slate-800">
+            <div className="p-2 bg-accent/50 rounded-2xl">
+              <History className="w-6 h-6 text-accent-foreground" />
+            </div>
+            Riwayat Kamu
           </h2>
-          <span className="text-sm text-muted-foreground">{transactions.length} Transaksi</span>
+          <span className="text-sm font-bold text-primary px-4 py-1 bg-primary/10 rounded-full">{transactions.length} Data</span>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-4">
           {isInitialLoading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-4">
               <Loader2 className="w-10 h-10 animate-spin text-primary" />
-              <p className="text-muted-foreground">Menghubungkan ke database...</p>
+              <p className="text-slate-400 font-medium italic">Sedang mengambil catatanmu...</p>
             </div>
           ) : transactions.length > 0 ? (
             transactions.map((tx) => (
-              <Card key={tx.id} className="bg-card border-white/5 hover:border-white/10 transition-colors animate-in fade-in slide-in-from-right-2 duration-300">
+              <Card key={tx.id} className="bg-white border-none hover:shadow-lg transition-all animate-in fade-in slide-in-from-right-4 duration-500 rounded-[2rem] pastel-shadow p-2">
                 <CardContent className="p-4 flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className={`p-3 rounded-xl ${tx.type === 'pemasukan' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}`}>
-                      {tx.type === 'pemasukan' ? <ArrowDownCircle className="w-6 h-6" /> : <ArrowUpCircle className="w-6 h-6" />}
+                  <div className="flex items-center gap-5">
+                    <div className={`p-4 rounded-[1.25rem] ${tx.type === 'pemasukan' ? 'bg-secondary/40 text-secondary-foreground' : 'bg-destructive/40 text-destructive-foreground'}`}>
+                      {tx.type === 'pemasukan' ? <ArrowDownCircle className="w-7 h-7" /> : <ArrowUpCircle className="w-7 h-7" />}
                     </div>
                     <div>
-                      <h4 className="font-bold">{tx.category}</h4>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <CalendarIcon className="w-3 h-3" />
-                        {format(new Date(tx.date), 'dd MMMM yyyy', { locale: id })}
-                        {tx.note && <span className="text-white/30">•</span>}
-                        {tx.note && <span className="italic">{tx.note}</span>}
+                      <h4 className="font-bold text-slate-800 text-lg">{tx.category}</h4>
+                      <div className="flex items-center gap-3 text-xs text-slate-400 font-medium">
+                        <div className="flex items-center gap-1">
+                          <CalendarIcon className="w-3 h-3" />
+                          {format(new Date(tx.date), 'dd MMM yyyy', { locale: id })}
+                        </div>
+                        {tx.note && <span className="text-primary">•</span>}
+                        {tx.note && <span className="italic text-slate-500 font-bold">{tx.note}</span>}
                       </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className={`font-bold font-headline ${tx.type === 'pemasukan' ? 'text-emerald-500' : 'text-rose-500'}`}>
+                    <span className={`font-bold font-headline text-lg ${tx.type === 'pemasukan' ? 'text-secondary-foreground' : 'text-destructive-foreground'}`}>
                       {tx.type === 'pemasukan' ? '+' : '-'} {formatIDR(tx.nominal)}
                     </span>
                     <Button 
                       variant="ghost" 
                       size="icon" 
-                      className="text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10"
+                      className="text-slate-300 hover:text-destructive hover:bg-destructive/10 rounded-full"
                       onClick={() => handleDelete(tx.id)}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-5 h-5" />
                     </Button>
                   </div>
                 </CardContent>
               </Card>
             ))
           ) : (
-            <div className="text-center py-20 bg-card rounded-2xl border border-dashed border-white/10">
-              <History className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-20" />
-              <p className="text-muted-foreground">Belum ada riwayat transaksi.</p>
+            <div className="text-center py-20 bg-white rounded-[3rem] border-2 border-dashed border-primary/10">
+              <div className="w-20 h-20 bg-background rounded-full flex items-center justify-center mx-auto mb-6">
+                <Heart className="w-10 h-10 text-primary/30" />
+              </div>
+              <p className="text-slate-400 font-medium italic">Belum ada catatan nih. Yuk mulai mencatat!</p>
             </div>
           )}
         </div>
