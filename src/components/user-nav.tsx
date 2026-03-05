@@ -148,7 +148,10 @@ export function UserNav() {
             </DropdownMenuItem>
             {profile?.photoURL && (
               <DropdownMenuItem 
-                onSelect={() => setIsPreviewOpen(true)}
+                onSelect={(e) => {
+                  e.preventDefault();
+                  setIsPreviewOpen(true);
+                }}
               >
                 <Eye className="mr-2 h-4 w-4" />
                 <span>Lihat Foto</span>

@@ -233,7 +233,10 @@ export function DashboardSidebar() {
                 </DropdownMenuItem>
                 {profile?.photoURL && (
                   <DropdownMenuItem 
-                    onSelect={() => setIsPreviewOpen(true)} 
+                    onSelect={(e) => {
+                      e.preventDefault();
+                      setIsPreviewOpen(true);
+                    }} 
                     className="cursor-pointer"
                   >
                     <Eye className="w-4 h-4 mr-2" />
