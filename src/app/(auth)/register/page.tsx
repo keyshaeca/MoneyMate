@@ -167,17 +167,16 @@ export default function RegisterPage() {
             </Button>
           </form>
 
-          <div className="text-center space-y-3 pt-4">
+          <div className="text-center space-y-3 pt-6">
             <p className="text-sm text-slate-400 font-medium">
               Sudah punya akun?{' '}
               <Link href="/login" className="text-primary font-bold hover:underline">
                 Masuk di sini
               </Link>
             </p>
-            <div className="flex items-center justify-center gap-2 text-[10px] text-slate-300 font-bold uppercase tracking-widest pt-2">
-              <Sparkles className="w-3 h-3 text-secondary-foreground" />
-              100% Aman & Terpercaya
-            </div>
+            <Link href="/" className="text-xs text-slate-300 hover:text-slate-500 font-bold flex items-center justify-center gap-1 transition-colors">
+              Kembali ke Beranda
+            </Link>
           </div>
         </div>
       </div>

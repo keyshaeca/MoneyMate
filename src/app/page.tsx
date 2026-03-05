@@ -93,16 +93,6 @@ export default function Home() {
                 <ArrowRight className="w-5 h-5 ml-2 transition-transform group-hover:translate-x-1" />
               </Button>
             </Link>
-            <div className="flex items-center justify-center gap-4 mt-6">
-              <div className="flex -space-x-2">
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="w-8 h-8 rounded-full border-2 border-white bg-slate-100 flex items-center justify-center overflow-hidden">
-                    <img src={`https://picsum.photos/seed/${i + 10}/100/100`} alt="User" />
-                  </div>
-                ))}
-              </div>
-              <p className="text-sm text-slate-400 font-bold">Gabung 10k+ Pengguna Cerdas</p>
-            </div>
           </div>
         </section>
 
