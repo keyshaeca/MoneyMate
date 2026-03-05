@@ -20,7 +20,7 @@ import {
   Trash2,
   X
 } from 'lucide-react';
-import Link from 'next/link';
+import Link from 'link';
 import { cn } from '@/lib/utils';
 import {
   Sidebar,
@@ -186,76 +186,78 @@ export function DashboardSidebar() {
             onChange={handleFileChange}
           />
           
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <div 
-                className="p-4 bg-slate-50 rounded-2xl border flex flex-col items-center text-center cursor-pointer hover:bg-slate-100 transition-colors group relative overflow-hidden"
-              >
-                <div className="relative mb-2">
-                  <Avatar className="w-12 h-12 border-2 border-white shadow-sm shrink-0 overflow-hidden rounded-full">
-                    <AvatarImage src={profile?.photoURL} className="object-cover w-full h-full" />
-                    <AvatarFallback className="bg-secondary text-secondary-foreground font-bold text-lg w-full h-full flex items-center justify-center">
-                      {profile?.name?.charAt(0) || 'U'}
-                    </AvatarFallback>
-                  </Avatar>
-                  {isUploading ? (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-full">
-                      <Loader2 className="w-4 h-4 text-white animate-spin" />
-                    </div>
-                  ) : (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Camera className="w-4 h-4 text-white" />
-                    </div>
-                  )}
-                </div>
+          {isAdmin && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <div 
+                  className="p-4 bg-slate-50 rounded-2xl border flex flex-col items-center text-center cursor-pointer hover:bg-slate-100 transition-colors group relative overflow-hidden"
+                >
+                  <div className="relative mb-2">
+                    <Avatar className="w-12 h-12 border-2 border-white shadow-sm shrink-0 overflow-hidden rounded-full">
+                      <AvatarImage src={profile?.photoURL} className="object-cover w-full h-full" />
+                      <AvatarFallback className="bg-secondary text-secondary-foreground font-bold text-lg w-full h-full flex items-center justify-center">
+                        {profile?.name?.charAt(0) || 'U'}
+                      </AvatarFallback>
+                    </Avatar>
+                    {isUploading ? (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-full">
+                        <Loader2 className="w-4 h-4 text-white animate-spin" />
+                      </div>
+                    ) : (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Camera className="w-4 h-4 text-white" />
+                      </div>
+                    )}
+                  </div>
 
-                <p className="font-bold text-slate-900 text-xs truncate w-full">{profile?.name || 'User'}</p>
-                <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-widest mt-1">{profile?.role}</span>
-                
-                <div className="absolute top-2 right-2 text-[8px] font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-                  Menu
+                  <p className="font-bold text-slate-900 text-xs truncate w-full">{profile?.name || 'User'}</p>
+                  <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-widest mt-1">{profile?.role}</span>
+                  
+                  <div className="absolute top-2 right-2 text-[8px] font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                    Menu
+                  </div>
                 </div>
-              </div>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuLabel className="text-xs">Opsi Profil</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem 
-                onSelect={(e) => {
-                  e.preventDefault();
-                  handleAvatarClick();
-                }} 
-                className="cursor-pointer"
-              >
-                <Camera className="w-4 h-4 mr-2" />
-                <span>{profile?.photoURL ? 'Ganti Foto' : 'Tambah Foto'}</span>
-              </DropdownMenuItem>
-              {profile?.photoURL && (
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuLabel className="text-xs">Opsi Profil</DropdownMenuLabel>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem 
                   onSelect={(e) => {
                     e.preventDefault();
-                    setIsPreviewOpen(true);
+                    handleAvatarClick();
                   }} 
                   className="cursor-pointer"
                 >
-                  <Eye className="w-4 h-4 mr-2" />
-                  <span>Lihat Foto</span>
+                  <Camera className="w-4 h-4 mr-2" />
+                  <span>{profile?.photoURL ? 'Ganti Foto' : 'Tambah Foto'}</span>
                 </DropdownMenuItem>
-              )}
-              {profile?.photoURL && (
-                <DropdownMenuItem 
-                  onSelect={(e) => {
-                    e.preventDefault();
-                    handleDeletePhoto();
-                  }} 
-                  className="cursor-pointer text-destructive focus:text-destructive"
-                >
-                  <Trash2 className="w-4 h-4 mr-2" />
-                  <span>Hapus Foto</span>
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                {profile?.photoURL && (
+                  <DropdownMenuItem 
+                    onSelect={(e) => {
+                      e.preventDefault();
+                      setIsPreviewOpen(true);
+                    }} 
+                    className="cursor-pointer"
+                  >
+                    <Eye className="w-4 h-4 mr-2" />
+                    <span>Lihat Foto</span>
+                  </DropdownMenuItem>
+                )}
+                {profile?.photoURL && (
+                  <DropdownMenuItem 
+                    onSelect={(e) => {
+                      e.preventDefault();
+                      handleDeletePhoto();
+                    }} 
+                    className="cursor-pointer text-destructive focus:text-destructive"
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    <span>Hapus Foto</span>
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
 
           <Button 
             variant="ghost" 
