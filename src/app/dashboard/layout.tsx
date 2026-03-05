@@ -1,11 +1,10 @@
-
 "use client";
 
 import { useAuth } from '@/lib/auth-context';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { DashboardSidebar } from '@/components/dashboard-sidebar';
-import { Loader2, Menu } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -40,7 +39,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between border-b border-white/5 bg-card/50 backdrop-blur px-6">
             <div className="flex items-center gap-4">
               <SidebarTrigger className="text-muted-foreground hover:text-white" />
-              <span className="font-headline font-bold text-lg md:hidden">MoneyMate</span>
+              <span className="font-headline font-bold text-lg">MoneyMate</span>
             </div>
             <div className="flex items-center gap-4">
               <span className="hidden md:block text-sm text-muted-foreground font-medium">
