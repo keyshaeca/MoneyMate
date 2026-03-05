@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Trash2, User, Mail, Shield, Wallet, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 interface UserData {
   uid: string;
@@ -110,7 +111,15 @@ export default function AdminUsers() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={u.role === 'admin' ? 'default' : 'secondary'} className="capitalize bg-primary/10 text-primary-foreground border-primary/20">
+                      <Badge 
+                        variant="outline" 
+                        className={cn(
+                          "capitalize border font-bold flex w-fit items-center",
+                          u.role === 'admin' 
+                            ? "bg-violet-100 text-violet-700 border-violet-200" 
+                            : "bg-emerald-100 text-emerald-700 border-emerald-200"
+                        )}
+                      >
                         <Shield className="w-3 h-3 mr-1" />
                         {u.role}
                       </Badge>
