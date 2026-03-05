@@ -17,7 +17,8 @@ import {
   Camera,
   Loader2,
   Eye,
-  Trash2
+  Trash2,
+  X
 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -44,12 +45,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
 export function DashboardSidebar() {
   const { profile } = useAuth();
@@ -225,7 +220,13 @@ export function DashboardSidebar() {
             <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuLabel className="text-xs">Opsi Profil</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={handleAvatarClick} className="cursor-pointer">
+              <DropdownMenuItem 
+                onSelect={(e) => {
+                  e.preventDefault();
+                  handleAvatarClick();
+                }} 
+                className="cursor-pointer"
+              >
                 <Camera className="w-4 h-4 mr-2" />
                 <span>{profile?.photoURL ? 'Ganti Foto' : 'Tambah Foto'}</span>
               </DropdownMenuItem>
@@ -242,7 +243,13 @@ export function DashboardSidebar() {
                 </DropdownMenuItem>
               )}
               {profile?.photoURL && (
-                <DropdownMenuItem onSelect={handleDeletePhoto} className="cursor-pointer text-destructive focus:text-destructive">
+                <DropdownMenuItem 
+                  onSelect={(e) => {
+                    e.preventDefault();
+                    handleDeletePhoto();
+                  }} 
+                  className="cursor-pointer text-destructive focus:text-destructive"
+                >
                   <Trash2 className="w-4 h-4 mr-2" />
                   <span>Hapus Foto</span>
                 </DropdownMenuItem>
@@ -264,28 +271,37 @@ export function DashboardSidebar() {
         </SidebarFooter>
       </Sidebar>
 
-      <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-        <DialogContent className="sm:max-w-md bg-white border-none shadow-2xl rounded-3xl overflow-hidden">
-          <DialogHeader>
-            <DialogTitle className="text-center font-headline">Pratinjau Foto</DialogTitle>
-          </DialogHeader>
-          <div className="flex items-center justify-center py-6">
-            <div className="w-64 h-64 rounded-full overflow-hidden border-4 border-primary/20 shadow-xl relative">
-              <Avatar className="w-full h-full rounded-full overflow-hidden">
-                <AvatarImage src={profile?.photoURL} className="object-cover w-full h-full" />
-                <AvatarFallback className="bg-secondary text-secondary-foreground text-4xl font-bold w-full h-full flex items-center justify-center">
-                  {profile?.name?.charAt(0) || 'U'}
-                </AvatarFallback>
-              </Avatar>
-            </div>
+      {isPreviewOpen && (
+        <div 
+          className="fixed inset-0 z-[9999] bg-black/80 flex flex-col items-center justify-center p-6 animate-in fade-in duration-200"
+          onClick={() => setIsPreviewOpen(false)}
+        >
+          <div 
+            className="relative max-w-lg w-full aspect-square bg-white rounded-full overflow-hidden border-8 border-white shadow-2xl pastel-shadow"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img 
+              src={profile?.photoURL} 
+              alt="Profil Preview" 
+              className="w-full h-full object-cover"
+            />
+            <button 
+              onClick={() => setIsPreviewOpen(false)}
+              className="absolute top-4 right-4 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors"
+            >
+              <X className="w-6 h-6" />
+            </button>
           </div>
-          <div className="flex justify-center pb-2">
-            <Button onClick={() => setIsPreviewOpen(false)} variant="outline" className="rounded-full">
-              Tutup
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+          <p className="text-white mt-8 font-headline font-bold text-xl">{profile?.name}</p>
+          <Button 
+            variant="outline" 
+            className="mt-6 rounded-full px-8 bg-white/10 text-white border-white/20 hover:bg-white/20"
+            onClick={() => setIsPreviewOpen(false)}
+          >
+            Tutup
+          </Button>
+        </div>
+      )}
     </>
   );
 }
