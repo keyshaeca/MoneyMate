@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from 'react';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signOut } from 'firebase/auth';
 import { setDoc, doc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
@@ -11,13 +11,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Wallet, Loader2 } from 'lucide-react';
+import { Wallet, Loader2, Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 
 export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
@@ -37,8 +38,14 @@ export default function RegisterPage() {
         createdAt: new Date().toISOString()
       });
 
-      toast({ title: "Registrasi Berhasil!", description: "Akun Anda telah dibuat." });
-      router.push('/dashboard');
+      // Sign out immediately to force manual login
+      await signOut(auth);
+
+      toast({ 
+        title: "Registrasi Berhasil!", 
+        description: "Akun Anda telah dibuat. Silakan masuk untuk melanjutkan." 
+      });
+      router.push('/login');
     } catch (error: any) {
       toast({ 
         variant: "destructive", 
@@ -91,16 +98,25 @@ export default function RegisterPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input 
-                id="password" 
-                type="password" 
-                placeholder="Minimal 6 karakter"
-                value={password} 
-                onChange={(e) => setPassword(e.target.value)} 
-                required 
-                minLength={6}
-                className="bg-background border-white/10"
-              />
+              <div className="relative">
+                <Input 
+                  id="password" 
+                  type={showPassword ? "text" : "password"} 
+                  placeholder="Minimal 6 karakter"
+                  value={password} 
+                  onChange={(e) => setPassword(e.target.value)} 
+                  required 
+                  minLength={6}
+                  className="bg-background border-white/10 pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white transition-colors"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
             <Button type="submit" className="w-full bg-primary h-11 text-lg" disabled={isLoading}>
               {isLoading ? <Loader2 className="animate-spin" /> : "Daftar Akun"}
