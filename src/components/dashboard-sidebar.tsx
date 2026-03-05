@@ -203,9 +203,15 @@ export function DashboardSidebar() {
                       {profile?.name?.charAt(0) || 'U'}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-                    {isUploading ? <Loader2 className="w-4 h-4 text-white animate-spin" /> : <Camera className="w-4 h-4 text-white" />}
-                  </div>
+                  {isUploading ? (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-full">
+                      <Loader2 className="w-4 h-4 text-white animate-spin" />
+                    </div>
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Camera className="w-4 h-4 text-white" />
+                    </div>
+                  )}
                 </div>
 
                 <p className="font-bold text-slate-900 text-xs truncate w-full">{profile?.name || 'User'}</p>
@@ -219,18 +225,24 @@ export function DashboardSidebar() {
             <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuLabel className="text-xs">Opsi Profil</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleAvatarClick} className="cursor-pointer">
+              <DropdownMenuItem onSelect={handleAvatarClick} className="cursor-pointer">
                 <Camera className="w-4 h-4 mr-2" />
                 <span>{profile?.photoURL ? 'Ganti Foto' : 'Tambah Foto'}</span>
               </DropdownMenuItem>
               {profile?.photoURL && (
-                <DropdownMenuItem onClick={() => setIsPreviewOpen(true)} className="cursor-pointer">
+                <DropdownMenuItem 
+                  onSelect={(e) => {
+                    e.preventDefault();
+                    setIsPreviewOpen(true);
+                  }} 
+                  className="cursor-pointer"
+                >
                   <Eye className="w-4 h-4 mr-2" />
                   <span>Lihat Foto</span>
                 </DropdownMenuItem>
               )}
               {profile?.photoURL && (
-                <DropdownMenuItem onClick={handleDeletePhoto} className="cursor-pointer text-destructive focus:text-destructive">
+                <DropdownMenuItem onSelect={handleDeletePhoto} className="cursor-pointer text-destructive focus:text-destructive">
                   <Trash2 className="w-4 h-4 mr-2" />
                   <span>Hapus Foto</span>
                 </DropdownMenuItem>

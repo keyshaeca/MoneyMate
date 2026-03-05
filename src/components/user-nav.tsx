@@ -138,29 +138,34 @@ export function UserNav() {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
-            <DropdownMenuItem onClick={() => router.push(profile?.role === 'admin' ? '/admin' : '/dashboard')}>
+            <DropdownMenuItem onSelect={() => router.push(profile?.role === 'admin' ? '/admin' : '/dashboard')}>
               {profile?.role === 'admin' ? <ShieldCheck className="mr-2 h-4 w-4" /> : <LayoutDashboard className="mr-2 h-4 w-4" />}
               <span>Dashboard</span>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={handleUploadClick}>
+            <DropdownMenuItem onSelect={handleUploadClick}>
               <Camera className="mr-2 h-4 w-4" />
               <span>{profile?.photoURL ? 'Ganti Foto' : 'Tambah Foto'}</span>
             </DropdownMenuItem>
             {profile?.photoURL && (
-              <DropdownMenuItem onClick={() => setIsPreviewOpen(true)}>
+              <DropdownMenuItem 
+                onSelect={(e) => {
+                  e.preventDefault();
+                  setIsPreviewOpen(true);
+                }}
+              >
                 <Eye className="mr-2 h-4 w-4" />
                 <span>Lihat Foto</span>
               </DropdownMenuItem>
             )}
             {profile?.photoURL && (
-              <DropdownMenuItem onClick={handleDeletePhoto} className="text-destructive focus:text-destructive">
+              <DropdownMenuItem onSelect={handleDeletePhoto} className="text-destructive focus:text-destructive">
                 <Trash2 className="mr-2 h-4 w-4" />
                 <span>Hapus Foto</span>
               </DropdownMenuItem>
             )}
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive">
+          <DropdownMenuItem onSelect={handleLogout} className="text-destructive focus:text-destructive">
             <LogOut className="mr-2 h-4 w-4" />
             <span>Logout</span>
           </DropdownMenuItem>
@@ -170,7 +175,7 @@ export function UserNav() {
       <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
         <DialogContent className="sm:max-w-md bg-white border-none shadow-2xl rounded-3xl overflow-hidden">
           <DialogHeader>
-            <DialogTitle className="text-center font-headline">Profil {profile?.name}</DialogTitle>
+            <DialogTitle className="text-center font-headline">Pratinjau Foto</DialogTitle>
           </DialogHeader>
           <div className="flex items-center justify-center py-6">
             <div className="w-64 h-64 rounded-full overflow-hidden border-4 border-primary/20 shadow-xl relative">
