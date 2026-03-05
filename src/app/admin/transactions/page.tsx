@@ -1,8 +1,7 @@
-
 "use client";
 
 import { useEffect, useState } from 'react';
-import { collection, getDocs, query, orderBy, deleteDoc, doc } from 'firebase/firestore';
+import { collection, getDocs, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -44,7 +43,6 @@ export default function AdminTransactions() {
   const fetchData = async () => {
     setIsLoading(true);
     try {
-      // Fetch users to map IDs to names
       const userSnapshot = await getDocs(collection(db, 'users'));
       const userMap: Record<string, string> = {};
       userSnapshot.docs.forEach(doc => {
@@ -52,7 +50,6 @@ export default function AdminTransactions() {
         userMap[doc.id] = data.name || 'Unknown User';
       });
 
-      // Fetch all transactions
       const txSnapshot = await getDocs(collection(db, 'transactions'));
       const txData = txSnapshot.docs.map(doc => {
         const data = doc.data();
@@ -63,7 +60,6 @@ export default function AdminTransactions() {
         } as Transaction;
       });
 
-      // Sort by date descending
       setTransactions(txData.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
     } catch (error) {
       toast({ variant: "destructive", title: "Error", description: "Gagal memuat data transaksi global." });
@@ -98,28 +94,28 @@ export default function AdminTransactions() {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-headline font-bold flex items-center gap-3">
+          <h1 className="text-3xl font-headline font-bold flex items-center gap-3 text-slate-800">
             <ArrowLeftRight className="text-primary w-8 h-8" />
             Semua Transaksi
           </h1>
-          <p className="text-muted-foreground mt-1">Daftar seluruh riwayat keuangan user MoneyMate.</p>
+          <p className="text-slate-500 mt-1 font-medium">Daftar seluruh riwayat keuangan user MoneyMate.</p>
         </div>
         <div className="relative w-full md:w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <Input 
-            placeholder="Cari user, kategori, catatan..." 
-            className="pl-10 bg-card border-white/5"
+            placeholder="Cari user, kategori..." 
+            className="pl-10 bg-white border-slate-200 focus:ring-primary/20"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
       </div>
 
-      <Card className="bg-card border-white/5">
+      <Card className="bg-white border-slate-100 shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Log Transaksi Global</CardTitle>
-          <Button variant="outline" size="sm" onClick={fetchData} disabled={isLoading}>
-            {isLoading ? <Loader2 className="animate-spin mr-2" /> : null}
+          <CardTitle className="text-slate-800">Log Transaksi Global</CardTitle>
+          <Button variant="outline" size="sm" onClick={fetchData} disabled={isLoading} className="border-slate-200">
+            {isLoading ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : null}
             Refresh
           </Button>
         </CardHeader>
@@ -127,52 +123,52 @@ export default function AdminTransactions() {
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-4">
               <Loader2 className="w-10 h-10 animate-spin text-primary" />
-              <p className="text-muted-foreground">Memuat data transaksi...</p>
+              <p className="text-slate-400 font-bold">Memuat data transaksi...</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
-                <TableRow className="border-white/5">
-                  <TableHead>User</TableHead>
-                  <TableHead>Kategori</TableHead>
-                  <TableHead>Tipe</TableHead>
-                  <TableHead>Nominal</TableHead>
-                  <TableHead>Tanggal</TableHead>
-                  <TableHead className="text-right">Aksi</TableHead>
+                <TableRow className="border-slate-100">
+                  <TableHead className="font-bold text-slate-600">User</TableHead>
+                  <TableHead className="font-bold text-slate-600">Kategori</TableHead>
+                  <TableHead className="font-bold text-slate-600">Tipe</TableHead>
+                  <TableHead className="font-bold text-slate-600">Nominal</TableHead>
+                  <TableHead className="font-bold text-slate-600">Tanggal</TableHead>
+                  <TableHead className="text-right font-bold text-slate-600">Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredTransactions.map((tx) => (
-                  <TableRow key={tx.id} className="border-white/5 hover:bg-white/5 transition-colors">
+                  <TableRow key={tx.id} className="border-slate-100 hover:bg-primary/5 transition-colors">
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <UserIcon className="w-3 h-3 text-muted-foreground" />
-                        <span className="font-medium truncate max-w-[150px]">{tx.userName}</span>
+                        <UserIcon className="w-3 h-3 text-slate-400" />
+                        <span className="font-bold text-slate-700 truncate max-w-[150px]">{tx.userName}</span>
                       </div>
                     </TableCell>
                     <TableCell>
                       <div>
-                        <p className="font-medium">{tx.category}</p>
-                        {tx.note && <p className="text-[10px] text-muted-foreground truncate max-w-[120px]">{tx.note}</p>}
+                        <p className="font-bold text-slate-700">{tx.category}</p>
+                        {tx.note && <p className="text-[10px] text-slate-400 font-medium truncate max-w-[120px]">{tx.note}</p>}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={tx.type === 'pemasukan' ? 'default' : 'destructive'} className={tx.type === 'pemasukan' ? 'bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20' : 'bg-rose-500/10 text-rose-500 hover:bg-rose-500/20'}>
+                      <Badge variant={tx.type === 'pemasukan' ? 'default' : 'destructive'} className={tx.type === 'pemasukan' ? 'bg-secondary/20 text-secondary-foreground hover:bg-secondary/30' : 'bg-destructive/20 text-destructive-foreground hover:bg-destructive/30'}>
                         {tx.type === 'pemasukan' ? (
                           <ArrowDownCircle className="w-3 h-3 mr-1" />
                         ) : (
                           <ArrowUpCircle className="w-3 h-3 mr-1" />
                         )}
-                        {tx.type}
+                        <span className="capitalize">{tx.type}</span>
                       </Badge>
                     </TableCell>
                     <TableCell className="font-mono font-bold">
-                      <span className={tx.type === 'pemasukan' ? 'text-emerald-500' : 'text-rose-500'}>
+                      <span className={tx.type === 'pemasukan' ? 'text-secondary-foreground' : 'text-destructive-foreground'}>
                         {tx.type === 'pemasukan' ? '+' : '-'} {formatIDR(tx.nominal)}
                       </span>
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-2 text-xs text-slate-500 font-bold">
                         <Calendar className="w-3 h-3" />
                         {format(new Date(tx.date), 'dd/MM/yy', { locale: id })}
                       </div>
@@ -181,7 +177,7 @@ export default function AdminTransactions() {
                       <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="text-muted-foreground hover:text-rose-500"
+                        className="text-slate-400 hover:text-destructive hover:bg-destructive/10"
                         onClick={() => handleDelete(tx.id)}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -191,7 +187,7 @@ export default function AdminTransactions() {
                 ))}
                 {filteredTransactions.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
+                    <TableCell colSpan={6} className="text-center py-10 text-slate-400 font-medium italic">
                       Tidak ada transaksi ditemukan.
                     </TableCell>
                   </TableRow>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from 'react';
@@ -49,13 +48,10 @@ export default function AdminUsers() {
   const handleDeleteUser = async (uid: string) => {
     if (confirm("Apakah Anda yakin ingin menghapus data user ini? Seluruh transaksi user ini juga akan dihapus.")) {
       try {
-        // Delete transactions
         const txQuery = query(collection(db, 'transactions'), where('userId', '==', uid));
         const txSnapshot = await getDocs(txQuery);
         const deletePromises = txSnapshot.docs.map(d => deleteDoc(d.ref));
         await Promise.all(deletePromises);
-
-        // Delete user profile
         await deleteDoc(doc(db, 'users', uid));
         
         toast({ title: "Berhasil", description: "User dan data transaksinya telah dihapus." });
@@ -69,37 +65,37 @@ export default function AdminUsers() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-headline font-bold">Manajemen User</h1>
-        <Button variant="outline" onClick={fetchUsers} disabled={isLoading}>
-          {isLoading ? <Loader2 className="animate-spin" /> : "Refresh Data"}
+        <h1 className="text-3xl font-headline font-bold text-slate-800">Manajemen User</h1>
+        <Button variant="outline" onClick={fetchUsers} disabled={isLoading} className="border-slate-200">
+          {isLoading ? <Loader2 className="animate-spin h-4 w-4" /> : "Refresh Data"}
         </Button>
       </div>
 
-      <Card className="bg-card border-white/5">
+      <Card className="bg-white border-slate-100 shadow-sm">
         <CardHeader>
-          <CardTitle>Daftar Pengguna Terdaftar</CardTitle>
+          <CardTitle className="text-slate-800">Daftar Pengguna Terdaftar</CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-4">
               <Loader2 className="w-10 h-10 animate-spin text-primary" />
-              <p className="text-muted-foreground">Sedang mengambil data...</p>
+              <p className="text-slate-400 font-bold">Sedang mengambil data...</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
-                <TableRow className="border-white/5">
-                  <TableHead className="w-[250px]">Pengguna</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead className="text-center">Transaksi</TableHead>
-                  <TableHead className="text-right">Aksi</TableHead>
+                <TableRow className="border-slate-100">
+                  <TableHead className="w-[250px] font-bold text-slate-600">Pengguna</TableHead>
+                  <TableHead className="font-bold text-slate-600">Email</TableHead>
+                  <TableHead className="font-bold text-slate-600">Role</TableHead>
+                  <TableHead className="text-center font-bold text-slate-600">Transaksi</TableHead>
+                  <TableHead className="text-right font-bold text-slate-600">Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {users.map((u) => (
-                  <TableRow key={u.uid} className="border-white/5 hover:bg-white/5 transition-colors">
-                    <TableCell className="font-medium">
+                  <TableRow key={u.uid} className="border-slate-100 hover:bg-primary/5 transition-colors">
+                    <TableCell className="font-bold text-slate-700">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary">
                           <User className="w-4 h-4" />
@@ -108,20 +104,20 @@ export default function AdminUsers() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-2 text-muted-foreground">
+                      <div className="flex items-center gap-2 text-slate-500 font-medium">
                         <Mail className="w-3 h-3" />
                         {u.email}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={u.role === 'admin' ? 'default' : 'secondary'} className="capitalize">
+                      <Badge variant={u.role === 'admin' ? 'default' : 'secondary'} className="capitalize bg-primary/10 text-primary-foreground border-primary/20">
                         <Shield className="w-3 h-3 mr-1" />
                         {u.role}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-center">
-                      <div className="flex items-center justify-center gap-2 font-mono">
-                        <Wallet className="w-3 h-3 text-muted-foreground" />
+                      <div className="flex items-center justify-center gap-2 font-mono font-bold text-slate-700">
+                        <Wallet className="w-3 h-3 text-slate-400" />
                         {u.transactionCount}
                       </div>
                     </TableCell>
@@ -130,7 +126,7 @@ export default function AdminUsers() {
                         <Button 
                           variant="ghost" 
                           size="icon" 
-                          className="text-muted-foreground hover:text-rose-500"
+                          className="text-slate-400 hover:text-destructive hover:bg-destructive/10"
                           onClick={() => handleDeleteUser(u.uid)}
                         >
                           <Trash2 className="w-4 h-4" />

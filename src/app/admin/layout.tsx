@@ -31,21 +31,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-[#101315]">
+      <div className="flex min-h-screen w-full bg-[#FFF0F5]">
         <DashboardSidebar />
         
         <div className="flex-1 flex flex-col">
           {/* Admin Header */}
-          <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-4 border-b border-white/5 bg-card/50 backdrop-blur px-6">
-            <SidebarTrigger className="text-muted-foreground hover:text-white" />
-            <span className="font-headline font-bold text-lg">MoneyMate Admin</span>
+          <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-4 border-b border-slate-200 bg-white/80 backdrop-blur px-6">
+            <SidebarTrigger className="text-slate-600 hover:text-primary" />
+            <span className="font-headline font-bold text-lg text-slate-800">MoneyMate Admin</span>
           </header>
 
           <main className="flex-1 p-6 md:p-10 overflow-y-auto">
             <div className="max-w-6xl mx-auto space-y-8">
               <div className="bg-primary/10 border border-primary/20 rounded-xl p-4 flex items-center gap-3">
                 <AlertCircle className="text-primary w-5 h-5" />
-                <p className="text-sm font-medium">Anda berada di Dashboard Administrator. Berhati-hatilah saat mengelola data user.</p>
+                <p className="text-sm font-medium text-slate-700">Anda berada di Dashboard Administrator. Berhati-hatilah saat mengelola data user.</p>
               </div>
               {children}
             </div>
