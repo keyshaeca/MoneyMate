@@ -25,7 +25,7 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      toast({ title: "Selamat datang!", description: "Anda berhasil masuk." });
+      toast({ title: "Selamat datang kembali!", description: "Anda berhasil masuk." });
       router.push('/dashboard');
     } catch (error: any) {
       toast({ 
@@ -40,22 +40,20 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-background">
-      <Card className="w-full max-w-md border-primary/10 shadow-2xl bg-card rounded-[2.5rem] p-4 pastel-shadow">
-        <CardHeader className="space-y-4 text-center">
-          <div className="mx-auto w-14 h-14 bg-primary rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20">
-            <Wallet className="text-primary-foreground w-8 h-8" />
+      <Card className="w-full max-w-md border shadow-lg bg-card">
+        <CardHeader className="space-y-2 text-center">
+          <div className="mx-auto w-12 h-12 bg-primary rounded-xl flex items-center justify-center mb-2">
+            <Wallet className="text-primary-foreground w-6 h-6" />
           </div>
-          <div className="space-y-2">
-            <CardTitle className="text-3xl font-headline font-bold text-slate-800">Hi, Apa Kabar?</CardTitle>
-            <CardDescription className="text-slate-500">
-              Masuk ke akun MoneyMate kamu yuk!
-            </CardDescription>
-          </div>
+          <CardTitle className="text-2xl font-bold">Masuk ke MoneyMate</CardTitle>
+          <CardDescription>
+            Masukkan detail akun Anda untuk melanjutkan.
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleLogin} className="space-y-5">
+          <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-slate-600 ml-2">Email</Label>
+              <Label htmlFor="email">Email</Label>
               <Input 
                 id="email" 
                 type="email" 
@@ -63,11 +61,10 @@ export default function LoginPage() {
                 value={email} 
                 onChange={(e) => setEmail(e.target.value)} 
                 required 
-                className="bg-white border-primary/10 h-12 rounded-full px-5 focus:ring-primary/30"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-slate-600 ml-2">Password</Label>
+              <Label htmlFor="password">Password</Label>
               <div className="relative">
                 <Input 
                   id="password" 
@@ -75,30 +72,30 @@ export default function LoginPage() {
                   value={password} 
                   onChange={(e) => setPassword(e.target.value)} 
                   required 
-                  className="bg-white border-primary/10 h-12 rounded-full px-5 pr-12 focus:ring-primary/30"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                 >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
-            <Button type="submit" className="w-full bg-primary h-12 text-lg rounded-full text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90" disabled={isLoading}>
-              {isLoading ? <Loader2 className="animate-spin" /> : "Masuk Sekarang ✨"}
+            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isLoading}>
+              {isLoading ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : null}
+              Masuk
             </Button>
           </form>
         </CardContent>
         <CardFooter className="flex flex-col space-y-4">
           <div className="text-sm text-center text-slate-500">
             Belum punya akun?{' '}
-            <Link href="/register" className="text-primary font-bold hover:underline">
-              Daftar di sini
+            <Link href="/register" className="text-primary font-semibold hover:underline">
+              Daftar sekarang
             </Link>
           </div>
-          <Link href="/" className="text-xs text-center text-slate-400 hover:text-primary transition-colors">
+          <Link href="/" className="text-xs text-center text-slate-400 hover:text-slate-600">
             Kembali ke Beranda
           </Link>
         </CardFooter>

@@ -4,39 +4,34 @@
 
 @layer base {
   :root {
-    --background: 340 100% 99%;
-    --foreground: 240 10% 25%;
+    --background: 30 20% 98%;
+    --foreground: 240 10% 20%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 25%;
+    --card-foreground: 240 10% 20%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 25%;
+    --popover-foreground: 240 10% 20%;
     --primary: 340 82% 85%;
     --primary-foreground: 340 40% 30%;
     --secondary: 158 42% 88%;
     --secondary-foreground: 158 50% 30%;
-    --muted: 261 73% 92%;
-    --muted-foreground: 261 30% 45%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
     --accent: 48 96% 89%;
     --accent-foreground: 48 60% 30%;
     --destructive: 0 84% 90%;
     --destructive-foreground: 0 50% 30%;
-    --border: 340 20% 94%;
-    --input: 340 20% 94%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
     --ring: 340 82% 85%;
-    --chart-1: 340 82% 85%;
-    --chart-2: 158 42% 88%;
-    --chart-3: 261 73% 92%;
-    --chart-4: 48 96% 89%;
-    --chart-5: 199 89% 88%;
-    --radius: 1.5rem;
+    --radius: 0.75rem;
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 240 10% 25%;
+    --sidebar-foreground: 240 10% 20%;
     --sidebar-primary: 340 82% 85%;
     --sidebar-primary-foreground: 340 40% 30%;
     --sidebar-accent: 340 100% 97%;
     --sidebar-accent-foreground: 340 40% 30%;
-    --sidebar-border: 340 20% 94%;
+    --sidebar-border: 240 5.9% 90%;
     --sidebar-ring: 340 82% 85%;
   }
 }
@@ -46,17 +41,6 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body antialiased selection:bg-primary/30;
+    @apply bg-background text-foreground antialiased;
   }
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-headline;
-  }
-}
-
-.pastel-shadow {
-  box-shadow: 0 10px 30px -10px rgba(251, 182, 206, 0.2);
-}
-
-.cute-card {
-  @apply rounded-[2rem] border-2 border-white pastel-shadow;
 }
