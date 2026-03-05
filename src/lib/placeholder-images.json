@@ -11,6 +11,18 @@
       "description": "Modern dark mode financial dashboard",
       "imageUrl": "https://images.unsplash.com/photo-1748366465774-aaa2160fe78d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZGFzaGJvYXJkJTIwc29mdHdhcmV8ZW58MHx8fHwxNzcyNTI2MjA3fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "dashboard software"
+    },
+    {
+      "id": "login-illustration",
+      "description": "Creative illustration of coins and growth",
+      "imageUrl": "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+      "imageHint": "savings coins"
+    },
+    {
+      "id": "register-illustration",
+      "description": "Piggy bank and savings concept",
+      "imageUrl": "https://images.unsplash.com/photo-1550565118-3a14e8d0386f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+      "imageHint": "piggy bank"
     }
   ]
 }
