@@ -17,8 +17,7 @@ import {
   Camera,
   Loader2,
   Eye,
-  Trash2,
-  User as UserIcon
+  Trash2
 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -198,9 +197,9 @@ export function DashboardSidebar() {
                 className="p-4 bg-slate-50 rounded-2xl border flex flex-col items-center text-center cursor-pointer hover:bg-slate-100 transition-colors group relative overflow-hidden"
               >
                 <div className="relative mb-2">
-                  <Avatar className="w-12 h-12 border-2 border-white shadow-sm shrink-0">
-                    <AvatarImage src={profile?.photoURL} className="object-cover" />
-                    <AvatarFallback className="bg-secondary text-secondary-foreground font-bold text-lg">
+                  <Avatar className="w-12 h-12 border-2 border-white shadow-sm shrink-0 overflow-hidden rounded-full">
+                    <AvatarImage src={profile?.photoURL} className="object-cover w-full h-full" />
+                    <AvatarFallback className="bg-secondary text-secondary-foreground font-bold text-lg w-full h-full flex items-center justify-center">
                       {profile?.name?.charAt(0) || 'U'}
                     </AvatarFallback>
                   </Avatar>
@@ -254,21 +253,21 @@ export function DashboardSidebar() {
       </Sidebar>
 
       <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-        <DialogContent className="sm:max-w-md bg-white border-none shadow-2xl rounded-3xl">
+        <DialogContent className="sm:max-w-md bg-white border-none shadow-2xl rounded-3xl overflow-hidden">
           <DialogHeader>
             <DialogTitle className="text-center font-headline">Pratinjau Foto</DialogTitle>
           </DialogHeader>
           <div className="flex items-center justify-center py-6">
-            <div className="w-64 h-64 rounded-full overflow-hidden border-4 border-primary/20 shadow-xl">
-              <Avatar className="w-full h-full rounded-none">
-                <AvatarImage src={profile?.photoURL} className="object-cover" />
-                <AvatarFallback className="bg-secondary text-secondary-foreground text-4xl font-bold">
+            <div className="w-64 h-64 rounded-full overflow-hidden border-4 border-primary/20 shadow-xl relative">
+              <Avatar className="w-full h-full rounded-full overflow-hidden">
+                <AvatarImage src={profile?.photoURL} className="object-cover w-full h-full" />
+                <AvatarFallback className="bg-secondary text-secondary-foreground text-4xl font-bold w-full h-full flex items-center justify-center">
                   {profile?.name?.charAt(0) || 'U'}
                 </AvatarFallback>
               </Avatar>
             </div>
           </div>
-          <div className="flex justify-center">
+          <div className="flex justify-center pb-2">
             <Button onClick={() => setIsPreviewOpen(false)} variant="outline" className="rounded-full">
               Tutup
             </Button>
