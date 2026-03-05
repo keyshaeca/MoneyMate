@@ -7,7 +7,6 @@ import {
   addDoc, 
   query, 
   where, 
-  orderBy, 
   onSnapshot,
   deleteDoc,
   doc
@@ -21,7 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Trash2, PlusCircle, ArrowUpCircle, ArrowDownCircle, History, Calendar as CalendarIcon } from 'lucide-react';
+import { Trash2, PlusCircle, ArrowUpCircle, ArrowDownCircle, History, Calendar as CalendarIcon, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 
@@ -34,7 +33,8 @@ export default function TransactionsPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [transactions, setTransactions] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Form State
   const [type, setType] = useState<'pemasukan' | 'pengeluaran'>('pengeluaran');
@@ -46,18 +46,38 @@ export default function TransactionsPage() {
   useEffect(() => {
     if (!user) return;
 
+    // Use a simpler query without orderBy to avoid composite index requirements
+    // sorting will be handled client-side for immediate real-time updates
     const q = query(
       collection(db, 'transactions'), 
-      where('userId', '==', user.uid),
-      orderBy('date', 'desc')
+      where('userId', '==', user.uid)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      setTransactions(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+      const data = snapshot.docs.map(doc => ({ 
+        id: doc.id, 
+        ...doc.data() 
+      })) as any[];
+      
+      // Sort manually by date descending
+      const sortedData = data.sort((a, b) => {
+        return new Date(b.date).getTime() - new Date(a.date).getTime();
+      });
+      
+      setTransactions(sortedData);
+      setIsInitialLoading(false);
+    }, (error) => {
+      console.error("Firestore Error:", error);
+      toast({ 
+        variant: "destructive", 
+        title: "Error Koneksi", 
+        description: "Gagal memuat data secara real-time." 
+      });
+      setIsInitialLoading(false);
     });
 
-    return unsubscribe;
-  }, [user]);
+    return () => unsubscribe();
+  }, [user, toast]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,7 +87,7 @@ export default function TransactionsPage() {
       return;
     }
 
-    setIsLoading(true);
+    setIsSubmitting(true);
     try {
       await addDoc(collection(db, 'transactions'), {
         userId: user.uid,
@@ -86,7 +106,7 @@ export default function TransactionsPage() {
     } catch (error) {
       toast({ variant: "destructive", title: "Gagal", description: "Gagal menyimpan transaksi." });
     } finally {
-      setIsLoading(false);
+      setIsSubmitting(false);
     }
   };
 
@@ -117,7 +137,7 @@ export default function TransactionsPage() {
                   <Button 
                     type="button" 
                     variant={type === 'pemasukan' ? 'default' : 'outline'} 
-                    className={type === 'pemasukan' ? 'bg-emerald-600' : 'border-white/5'}
+                    className={type === 'pemasukan' ? 'bg-emerald-600 hover:bg-emerald-700' : 'border-white/5'}
                     onClick={() => setType('pemasukan')}
                   >
                     Pemasukan
@@ -125,7 +145,7 @@ export default function TransactionsPage() {
                   <Button 
                     type="button" 
                     variant={type === 'pengeluaran' ? 'default' : 'outline'} 
-                    className={type === 'pengeluaran' ? 'bg-rose-600' : 'border-white/5'}
+                    className={type === 'pengeluaran' ? 'bg-rose-600 hover:bg-rose-700' : 'border-white/5'}
                     onClick={() => setType('pengeluaran')}
                   >
                     Pengeluaran
@@ -183,8 +203,8 @@ export default function TransactionsPage() {
                 />
               </div>
 
-              <Button type="submit" className="w-full bg-primary" disabled={isLoading}>
-                Simpan Transaksi
+              <Button type="submit" className="w-full bg-primary" disabled={isSubmitting}>
+                {isSubmitting ? <Loader2 className="animate-spin" /> : "Simpan Transaksi"}
               </Button>
             </form>
           </CardContent>
@@ -201,13 +221,18 @@ export default function TransactionsPage() {
         </div>
 
         <div className="space-y-3">
-          {transactions.length > 0 ? (
+          {isInitialLoading ? (
+            <div className="flex flex-col items-center justify-center py-20 gap-4">
+              <Loader2 className="w-10 h-10 animate-spin text-primary" />
+              <p className="text-muted-foreground">Menghubungkan ke database...</p>
+            </div>
+          ) : transactions.length > 0 ? (
             transactions.map((tx) => (
-              <Card key={tx.id} className="bg-card border-white/5 hover:border-white/10 transition-colors">
+              <Card key={tx.id} className="bg-card border-white/5 hover:border-white/10 transition-colors animate-in fade-in slide-in-from-right-2 duration-300">
                 <CardContent className="p-4 flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className={`p-3 rounded-xl ${tx.type === 'pemasukan' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}`}>
-                      {tx.type === 'pemasukan' ? <ArrowDownCircle /> : <ArrowUpCircle />}
+                      {tx.type === 'pemasukan' ? <ArrowDownCircle className="w-6 h-6" /> : <ArrowUpCircle className="w-6 h-6" />}
                     </div>
                     <div>
                       <h4 className="font-bold">{tx.category}</h4>
