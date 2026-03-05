@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Users, CreditCard, Activity, Database } from 'lucide-react';
+import { Users, CreditCard, Activity, Database, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 
 export default function AdminOverview() {
   const [stats, setStats] = useState({ users: 0, transactions: 0 });
@@ -41,16 +42,23 @@ export default function AdminOverview() {
           </CardContent>
         </Card>
 
-        <Card className="bg-card">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Total Transaksi</CardTitle>
-            <CreditCard className="w-5 h-5 text-accent" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold font-headline">{stats.transactions} Data</div>
-            <p className="text-xs text-muted-foreground mt-1">Tercatat di Firestore</p>
-          </CardContent>
-        </Card>
+        <Link href="/admin/transactions" className="block transition-transform hover:scale-[1.02]">
+          <Card className="bg-card border-accent/20 hover:border-accent/50 cursor-pointer h-full">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Total Transaksi</CardTitle>
+              <CreditCard className="w-5 h-5 text-accent" />
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-end justify-between">
+                <div>
+                  <div className="text-3xl font-bold font-headline">{stats.transactions} Data</div>
+                  <p className="text-xs text-muted-foreground mt-1">Klik untuk detail</p>
+                </div>
+                <ArrowRight className="w-5 h-5 text-accent animate-pulse" />
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
 
         <Card className="bg-card">
           <CardHeader className="flex flex-row items-center justify-between pb-2">

@@ -39,6 +39,7 @@ export function DashboardSidebar() {
   const adminNavItems = [
     { name: 'Admin Overview', href: '/admin', icon: LayoutDashboard },
     { name: 'Manajemen User', href: '/admin/users', icon: Users },
+    { name: 'Semua Transaksi', href: '/admin/transactions', icon: ArrowLeftRight },
   ];
 
   const navItems = isAdmin ? adminNavItems : userNavItems;
