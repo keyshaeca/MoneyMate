@@ -76,11 +76,15 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="h-screen w-full flex bg-slate-50/50 font-body overflow-hidden">
+    <div className="h-screen w-full flex bg-white font-body overflow-hidden">
       {/* Left Side: Illustration (Desktop Only) */}
-      <div className="hidden lg:flex flex-1 bg-gradient-to-br from-secondary/10 via-white to-primary/10 relative items-center justify-center p-16">
-        <div className="absolute top-[-5%] left-[-5%] w-[50%] h-[50%] bg-white/60 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[55%] h-[55%] bg-secondary/10 rounded-full blur-[120px]" />
+      <div className="hidden lg:flex flex-1 relative items-center justify-center p-16 overflow-hidden">
+        {/* Seamless Gradient Background */}
+        <div className="absolute inset-0 bg-gradient-to-l from-white via-white to-secondary/10" />
+        
+        {/* Decorative Blobs */}
+        <div className="absolute top-[-5%] left-[-5%] w-[60%] h-[60%] bg-white/40 rounded-full blur-[120px] opacity-60" />
+        <div className="absolute bottom-[-10%] left-[10%] w-[65%] h-[65%] bg-secondary/15 rounded-full blur-[120px] opacity-60" />
         
         <div className="relative z-10 w-full flex flex-col items-center text-center space-y-12 animate-in fade-in zoom-in-95 duration-700">
           <SavingsIllustration />
@@ -99,7 +103,7 @@ export default function RegisterPage() {
       </div>
 
       {/* Right Side: Form */}
-      <div className="flex-1 flex flex-col items-center justify-center p-4 lg:p-8">
+      <div className="flex-1 flex flex-col items-center justify-center p-4 lg:p-8 relative z-10">
         <div className="w-full max-w-md bg-white p-6 lg:p-10 rounded-[2.5rem] shadow-xl shadow-slate-200/60 border border-slate-100 animate-in fade-in slide-in-from-top-4 duration-500">
           <div className="space-y-1 text-center mb-6">
             <div className="flex justify-center mb-4">

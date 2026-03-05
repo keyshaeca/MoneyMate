@@ -58,9 +58,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="h-screen w-full flex bg-slate-50/50 font-body overflow-hidden">
+    <div className="h-screen w-full flex bg-white font-body overflow-hidden">
       {/* Left Side: Form */}
-      <div className="flex-1 flex flex-col items-center justify-center p-4 lg:p-8">
+      <div className="flex-1 flex flex-col items-center justify-center p-4 lg:p-8 relative z-10">
         <div className="w-full max-w-md bg-white p-6 lg:p-10 rounded-[2.5rem] shadow-xl shadow-slate-200/60 border border-slate-100 animate-in fade-in slide-in-from-bottom-4 duration-500">
           <div className="space-y-1 text-center mb-6">
             <div className="flex justify-center mb-4">
@@ -126,9 +126,13 @@ export default function LoginPage() {
       </div>
 
       {/* Right Side: Illustration */}
-      <div className="hidden lg:flex flex-1 bg-gradient-to-br from-primary/10 via-white to-secondary/20 relative items-center justify-center p-16">
-        <div className="absolute top-[-10%] right-[-10%] w-[60%] h-[60%] bg-primary/5 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-secondary/10 rounded-full blur-[120px]" />
+      <div className="hidden lg:flex flex-1 relative items-center justify-center p-16 overflow-hidden">
+        {/* Seamless Gradient Background */}
+        <div className="absolute inset-0 bg-gradient-to-r from-white via-white to-primary/5" />
+        
+        {/* Decorative Blobs */}
+        <div className="absolute top-[-10%] right-[-10%] w-[70%] h-[70%] bg-primary/10 rounded-full blur-[120px] opacity-60" />
+        <div className="absolute bottom-[-10%] right-[10%] w-[60%] h-[60%] bg-secondary/15 rounded-full blur-[120px] opacity-60" />
         
         <div className="relative z-10 w-full flex flex-col items-center text-center space-y-12 animate-in fade-in zoom-in-95 duration-700">
           <FinanceIllustration />
