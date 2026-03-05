@@ -12,7 +12,9 @@ import {
   Camera, 
   Loader2,
   LayoutDashboard,
-  ShieldCheck
+  ShieldCheck,
+  Eye,
+  Trash2
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -26,6 +28,12 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export function UserNav() {
   const { profile } = useAuth();
@@ -33,6 +41,7 @@ export function UserNav() {
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -41,6 +50,18 @@ export function UserNav() {
 
   const handleUploadClick = () => {
     fileInputRef.current?.click();
+  };
+
+  const handleDeletePhoto = async () => {
+    if (!profile) return;
+    try {
+      await updateDoc(doc(db, 'users', profile.uid), {
+        photoURL: ""
+      });
+      toast({ title: "Berhasil", description: "Foto profil telah dihapus." });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Gagal", description: "Gagal menghapus foto." });
+    }
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -96,7 +117,7 @@ export function UserNav() {
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 border-2 border-primary/20 hover:border-primary transition-colors">
             <Avatar className="h-full w-full">
-              <AvatarImage src={profile?.photoURL} alt={profile?.name} />
+              <AvatarImage src={profile?.photoURL} alt={profile?.name} className="object-cover" />
               <AvatarFallback className="bg-secondary text-secondary-foreground font-bold text-xs">
                 {profile?.name?.charAt(0) || 'U'}
               </AvatarFallback>
@@ -125,6 +146,18 @@ export function UserNav() {
               <Camera className="mr-2 h-4 w-4" />
               <span>Ganti Foto</span>
             </DropdownMenuItem>
+            {profile?.photoURL && (
+              <DropdownMenuItem onClick={() => setIsPreviewOpen(true)}>
+                <Eye className="mr-2 h-4 w-4" />
+                <span>Lihat Foto</span>
+              </DropdownMenuItem>
+            )}
+            {profile?.photoURL && (
+              <DropdownMenuItem onClick={handleDeletePhoto} className="text-destructive focus:text-destructive">
+                <Trash2 className="mr-2 h-4 w-4" />
+                <span>Hapus Foto</span>
+              </DropdownMenuItem>
+            )}
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive">
@@ -133,6 +166,29 @@ export function UserNav() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
+        <DialogContent className="sm:max-w-md bg-white border-none shadow-2xl rounded-3xl">
+          <DialogHeader>
+            <DialogTitle className="text-center font-headline">Profil {profile?.name}</DialogTitle>
+          </DialogHeader>
+          <div className="flex items-center justify-center py-6">
+            <div className="w-64 h-64 rounded-full overflow-hidden border-4 border-primary/20 shadow-xl">
+              <Avatar className="w-full h-full rounded-none">
+                <AvatarImage src={profile?.photoURL} className="object-cover" />
+                <AvatarFallback className="bg-secondary text-secondary-foreground text-4xl font-bold">
+                  {profile?.name?.charAt(0) || 'U'}
+                </AvatarFallback>
+              </Avatar>
+            </div>
+          </div>
+          <div className="flex justify-center">
+            <Button onClick={() => setIsPreviewOpen(false)} variant="outline" className="rounded-full">
+              Tutup
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
