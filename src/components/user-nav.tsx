@@ -148,10 +148,7 @@ export function UserNav() {
             </DropdownMenuItem>
             {profile?.photoURL && (
               <DropdownMenuItem 
-                onSelect={(e) => {
-                  e.preventDefault();
-                  setIsPreviewOpen(true);
-                }}
+                onSelect={() => setIsPreviewOpen(true)}
               >
                 <Eye className="mr-2 h-4 w-4" />
                 <span>Lihat Foto</span>
@@ -184,7 +181,7 @@ export function UserNav() {
           onClick={() => setIsPreviewOpen(false)}
         >
           <div 
-            className="relative max-w-lg w-full aspect-square bg-white rounded-full overflow-hidden border-8 border-white shadow-2xl pastel-shadow"
+            className="relative max-w-lg w-full aspect-square bg-white rounded-full overflow-hidden border-8 border-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <img 

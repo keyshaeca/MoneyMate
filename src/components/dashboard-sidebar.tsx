@@ -233,10 +233,7 @@ export function DashboardSidebar() {
                 </DropdownMenuItem>
                 {profile?.photoURL && (
                   <DropdownMenuItem 
-                    onSelect={(e) => {
-                      e.preventDefault();
-                      setIsPreviewOpen(true);
-                    }} 
+                    onSelect={() => setIsPreviewOpen(true)} 
                     className="cursor-pointer"
                   >
                     <Eye className="w-4 h-4 mr-2" />
@@ -279,7 +276,7 @@ export function DashboardSidebar() {
           onClick={() => setIsPreviewOpen(false)}
         >
           <div 
-            className="relative max-w-lg w-full aspect-square bg-white rounded-full overflow-hidden border-8 border-white shadow-2xl pastel-shadow"
+            className="relative max-w-lg w-full aspect-square bg-white rounded-full overflow-hidden border-8 border-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <img 
