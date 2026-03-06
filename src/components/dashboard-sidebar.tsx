@@ -18,7 +18,8 @@ import {
   Loader2,
   Eye,
   Trash2,
-  X
+  X,
+  BarChart3
 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -118,6 +119,7 @@ export function DashboardSidebar() {
   const userNavItems = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     { name: 'Transaksi', href: '/dashboard/transactions', icon: ArrowLeftRight },
+    { name: 'Grafik', href: '/dashboard/charts', icon: BarChart3 },
     { name: 'AI Insights', href: '/dashboard/ai-insights', icon: BrainCircuit },
   ];
 
