@@ -15,7 +15,9 @@ import {
   ShieldCheck,
   Eye,
   Trash2,
-  X
+  X,
+  Lock,
+  KeyRound
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -28,6 +30,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { createPortal } from 'react-dom';
 
@@ -38,6 +42,9 @@ export function UserNav() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [isPinModalOpen, setIsPinModalOpen] = useState(false);
+  const [newPin, setNewPin] = useState('');
+  const [isSavingPin, setIsSavingPin] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -97,7 +104,44 @@ export function UserNav() {
     reader.readAsDataURL(file);
   };
 
-  // Render the preview overlay using a Portal to ensure it covers the entire screen on mobile
+  const handleSavePin = async () => {
+    if (!profile) return;
+    if (newPin.length !== 4 || isNaN(Number(newPin))) {
+      toast({ variant: "destructive", title: "Format Salah", description: "PIN harus berupa 4 digit angka." });
+      return;
+    }
+
+    setIsSavingPin(true);
+    try {
+      await updateDoc(doc(db, 'users', profile.uid), {
+        pin: newPin
+      });
+      toast({ title: "Berhasil", description: "PIN keamanan telah diperbarui." });
+      setIsPinModalOpen(false);
+      setNewPin('');
+    } catch (error) {
+      toast({ variant: "destructive", title: "Gagal", description: "Gagal menyimpan PIN." });
+    } finally {
+      setIsSavingPin(false);
+    }
+  };
+
+  const handleRemovePin = async () => {
+    if (!profile) return;
+    setIsSavingPin(true);
+    try {
+      await updateDoc(doc(db, 'users', profile.uid), {
+        pin: ""
+      });
+      toast({ title: "Berhasil", description: "PIN keamanan telah dihapus." });
+      setIsPinModalOpen(false);
+    } catch (error) {
+      toast({ variant: "destructive", title: "Gagal", description: "Gagal menghapus PIN." });
+    } finally {
+      setIsSavingPin(false);
+    }
+  };
+
   const previewOverlay = isPreviewOpen && mounted ? createPortal(
     <div 
       className="fixed inset-0 z-[9999] bg-black/95 flex flex-col items-center justify-center p-4 animate-in fade-in duration-300 backdrop-blur-sm"
@@ -181,34 +225,20 @@ export function UserNav() {
               {profile?.role === 'admin' ? <ShieldCheck className="mr-2 h-4 w-4" /> : <LayoutDashboard className="mr-2 h-4 w-4" />}
               <span>Dashboard</span>
             </DropdownMenuItem>
-            <DropdownMenuItem 
-              onSelect={(e) => {
-                handleUploadClick();
-              }}
-            >
+            <DropdownMenuItem onSelect={() => setIsPinModalOpen(true)}>
+              <KeyRound className="mr-2 h-4 w-4" />
+              <span>{profile?.pin ? 'Ubah PIN' : 'Pasang PIN'}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={handleUploadClick}>
               <Camera className="mr-2 h-4 w-4" />
               <span>{profile?.photoURL ? 'Ganti Foto' : 'Tambah Foto'}</span>
             </DropdownMenuItem>
             {profile?.photoURL && (
               <DropdownMenuItem 
-                onSelect={(e) => {
-                  // Ensure dropdown closes before triggering portal overlay
-                  setTimeout(() => setIsPreviewOpen(true), 150);
-                }}
+                onSelect={() => setTimeout(() => setIsPreviewOpen(true), 150)}
               >
                 <Eye className="mr-2 h-4 w-4" />
                 <span>Lihat Foto</span>
-              </DropdownMenuItem>
-            )}
-            {profile?.photoURL && (
-              <DropdownMenuItem 
-                onSelect={(e) => {
-                  handleDeletePhoto();
-                }} 
-                className="text-destructive focus:text-destructive"
-              >
-                <Trash2 className="mr-2 h-4 w-4" />
-                <span>Hapus Foto</span>
               </DropdownMenuItem>
             )}
           </DropdownMenuGroup>
@@ -219,6 +249,53 @@ export function UserNav() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <Dialog open={isPinModalOpen} onOpenChange={setIsPinModalOpen}>
+        <DialogContent className="sm:max-w-md rounded-[2rem]">
+          <DialogHeader>
+            <div className="w-12 h-12 bg-primary/20 rounded-2xl flex items-center justify-center mb-4">
+              <Lock className="w-6 h-6 text-primary" />
+            </div>
+            <DialogTitle className="text-2xl font-headline font-bold text-slate-800">Keamanan PIN</DialogTitle>
+            <DialogDescription className="font-medium text-slate-400">
+              Pasang 4 digit PIN untuk melindungi akses ke dashboard Anda.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">4-Digit PIN</label>
+              <Input 
+                type="password" 
+                maxLength={4} 
+                placeholder="****" 
+                className="text-center text-3xl tracking-[1.5rem] h-16 rounded-2xl border-slate-100 focus:ring-primary/20"
+                value={newPin}
+                onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
+              />
+            </div>
+          </div>
+          <DialogFooter className="flex-col sm:flex-row gap-3">
+            {profile?.pin && (
+              <Button 
+                variant="ghost" 
+                className="text-destructive hover:bg-destructive/10 font-bold rounded-2xl h-12"
+                onClick={handleRemovePin}
+                disabled={isSavingPin}
+              >
+                Hapus PIN
+              </Button>
+            )}
+            <Button 
+              className="bg-primary text-primary-foreground font-bold rounded-2xl h-12 flex-1"
+              onClick={handleSavePin}
+              disabled={isSavingPin || newPin.length !== 4}
+            >
+              {isSavingPin ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : null}
+              Simpan Keamanan
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {previewOverlay}
     </div>

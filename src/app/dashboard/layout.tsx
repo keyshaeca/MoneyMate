@@ -7,9 +7,10 @@ import { DashboardSidebar } from '@/components/dashboard-sidebar';
 import { Loader2 } from 'lucide-react';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { UserNav } from '@/components/user-nav';
+import { PinLock } from '@/components/pin-lock';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, isPinAuthenticated } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -28,6 +29,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
+  }
+
+  // If a PIN is set and the user hasn't authenticated with it yet, show the PIN lock
+  if (profile?.pin && !isPinAuthenticated) {
+    return <PinLock />;
   }
 
   return (
