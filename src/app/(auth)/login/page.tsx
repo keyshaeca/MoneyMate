@@ -1,15 +1,23 @@
 "use client";
 
 import { useState } from 'react';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Wallet, Loader2, Eye, EyeOff, Sparkles } from 'lucide-react';
+import { Wallet, Loader2, Eye, EyeOff, Sparkles, KeyRound } from 'lucide-react';
 import Link from 'next/link';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const FinanceIllustration = () => (
   <svg viewBox="0 0 400 400" className="w-full max-w-md drop-shadow-2xl">
@@ -36,6 +44,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  
+  // Reset Password State
+  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [isResetting, setIsResetting] = useState(false);
+
   const router = useRouter();
   const { toast } = useToast();
 
@@ -54,6 +68,32 @@ export default function LoginPage() {
       });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleResetPassword = async () => {
+    if (!resetEmail) {
+      toast({ variant: "destructive", title: "Email Kosong", description: "Silakan masukkan email Anda." });
+      return;
+    }
+
+    setIsResetting(true);
+    try {
+      await sendPasswordResetEmail(auth, resetEmail);
+      toast({ 
+        title: "Email Terkirim!", 
+        description: "Silakan cek kotak masuk email Anda untuk mengatur ulang password." 
+      });
+      setIsResetModalOpen(false);
+      setResetEmail('');
+    } catch (error: any) {
+      toast({ 
+        variant: "destructive", 
+        title: "Gagal", 
+        description: "Email tidak ditemukan atau terjadi kesalahan." 
+      });
+    } finally {
+      setIsResetting(false);
     }
   };
 
@@ -86,7 +126,16 @@ export default function LoginPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Password</Label>
+              <div className="flex items-center justify-between px-1">
+                <Label htmlFor="password" className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Password</Label>
+                <button 
+                  type="button"
+                  onClick={() => setIsResetModalOpen(true)}
+                  className="text-[10px] font-bold uppercase tracking-widest text-primary hover:underline transition-all"
+                >
+                  Lupa Password?
+                </button>
+              </div>
               <div className="relative">
                 <Input 
                   id="password" 
@@ -147,6 +196,44 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
+
+      {/* Reset Password Modal */}
+      <Dialog open={isResetModalOpen} onOpenChange={setIsResetModalOpen}>
+        <DialogContent className="sm:max-w-md rounded-[2.5rem] border-none shadow-2xl">
+          <DialogHeader className="items-center text-center">
+            <div className="w-16 h-16 bg-secondary/30 rounded-3xl flex items-center justify-center mb-4">
+              <KeyRound className="w-8 h-8 text-secondary-foreground" />
+            </div>
+            <DialogTitle className="text-2xl font-headline font-bold text-slate-800">Lupa Password?</DialogTitle>
+            <DialogDescription className="font-medium text-slate-500">
+              Masukkan email Anda dan kami akan mengirimkan link untuk mengatur ulang password.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="reset-email" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Alamat Email</Label>
+              <Input 
+                id="reset-email" 
+                type="email" 
+                placeholder="nama@email.com" 
+                value={resetEmail}
+                onChange={(e) => setResetEmail(e.target.value)}
+                className="h-12 rounded-2xl border-slate-100 focus:ring-secondary/20 focus:border-secondary transition-all"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button 
+              className="w-full h-12 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl shadow-lg transition-all active:scale-95"
+              onClick={handleResetPassword}
+              disabled={isResetting || !resetEmail}
+            >
+              {isResetting ? <Loader2 className="animate-spin mr-2 h-5 w-5" /> : null}
+              Kirim Link Reset
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
