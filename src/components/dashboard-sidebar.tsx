@@ -14,7 +14,8 @@ import {
   ChevronRight,
   BarChart3,
   BellRing,
-  Calculator
+  Calculator,
+  Settings
 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -51,6 +52,7 @@ export function DashboardSidebar() {
     { name: 'Tagihan', href: '/dashboard/bill-reminders', icon: BellRing },
     { name: 'Kalkulator', href: '/dashboard/calculator', icon: Calculator },
     { name: 'AI Insights', href: '/dashboard/ai-insights', icon: BrainCircuit },
+    { name: 'Pengaturan', href: '/dashboard/settings', icon: Settings },
   ];
 
   const adminNavItems = [

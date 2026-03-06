@@ -5,6 +5,8 @@ import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { auth, db } from './firebase';
 
+export type AppTheme = 'pink' | 'mint' | 'lavender' | 'ocean' | 'slate' | 'peach';
+
 interface UserProfile {
   uid: string;
   name: string;
@@ -12,6 +14,7 @@ interface UserProfile {
   role: 'user' | 'admin';
   photoURL?: string;
   pin?: string;
+  theme?: AppTheme;
 }
 
 interface AuthContextType {
