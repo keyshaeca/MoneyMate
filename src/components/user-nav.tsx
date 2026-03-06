@@ -3,7 +3,7 @@
 import { useRef, useState, useEffect } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { auth, db } from '@/lib/firebase';
-import { signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from 'firebase/auth';
+import { signOut, updatePassword } from 'firebase/auth';
 import { doc, updateDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { 
@@ -18,8 +18,7 @@ import {
   Trash2,
   X,
   Lock,
-  KeyRound,
-  ShieldAlert
+  KeyRound
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -55,7 +54,6 @@ export function UserNav() {
   
   // States for Password
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -162,10 +160,6 @@ export function UserNav() {
   };
 
   const handleChangePassword = async () => {
-    if (!currentPassword) {
-      toast({ variant: "destructive", title: "Data Kurang", description: "Silakan masukkan password saat ini." });
-      return;
-    }
     if (newPassword.length < 6) {
       toast({ variant: "destructive", title: "Terlalu Pendek", description: "Password baru minimal 6 karakter." });
       return;
@@ -176,27 +170,23 @@ export function UserNav() {
     }
 
     const user = auth.currentUser;
-    if (!user || !user.email) return;
+    if (!user) return;
 
     setIsSavingPassword(true);
     try {
-      // Re-authenticate the user first to avoid 'requires-recent-login' error
-      const credential = EmailAuthProvider.credential(user.email, currentPassword);
-      await reauthenticateWithCredential(user, credential);
-      
-      // If re-authentication successful, update the password
       await updatePassword(user, newPassword);
-      
       toast({ title: "Berhasil", description: "Password Anda telah diperbarui." });
-      setIsPasswordModalOpen(false);
-      setCurrentPassword('');
+      
+      // Reset states and close modal
       setNewPassword('');
       setConfirmPassword('');
+      setShowPassword(false);
+      setIsPasswordModalOpen(false);
     } catch (error: any) {
       console.error(error);
       let errorMessage = "Gagal mengubah password.";
-      if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-        errorMessage = "Password saat ini salah.";
+      if (error.code === 'auth/requires-recent-login') {
+        errorMessage = "Demi keamanan, silakan logout dan login kembali untuk mengubah password.";
       } else if (error.code === 'auth/too-many-requests') {
         errorMessage = "Terlalu banyak percobaan. Coba lagi nanti.";
       }
@@ -391,7 +381,6 @@ export function UserNav() {
       <Dialog open={isPasswordModalOpen} onOpenChange={(open) => {
         setIsPasswordModalOpen(open);
         if (!open) {
-          setCurrentPassword('');
           setNewPassword('');
           setConfirmPassword('');
           setShowPassword(false);
@@ -404,20 +393,10 @@ export function UserNav() {
             </div>
             <DialogTitle className="text-2xl font-headline font-bold text-slate-800">Ganti Password</DialogTitle>
             <DialogDescription className="font-medium text-slate-400">
-              Konfirmasi password lama Anda untuk menggantinya dengan yang baru.
+              Ubah password Anda untuk menjaga keamanan akun MoneyMate.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Password Saat Ini</label>
-              <Input 
-                type="password" 
-                placeholder="Password lama Anda" 
-                className="h-12 rounded-2xl border-slate-100 focus:ring-secondary/20"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-              />
-            </div>
             <div className="space-y-2">
               <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Password Baru</label>
               <div className="relative">
@@ -439,20 +418,29 @@ export function UserNav() {
             </div>
             <div className="space-y-2">
               <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Konfirmasi Password Baru</label>
-              <Input 
-                type={showPassword ? "text" : "password"} 
-                placeholder="Ulangi password baru" 
-                className="h-12 rounded-2xl border-slate-100 focus:ring-secondary/20"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
+              <div className="relative">
+                <Input 
+                  type={showPassword ? "text" : "password"} 
+                  placeholder="Ulangi password baru" 
+                  className="h-12 rounded-2xl border-slate-100 focus:ring-secondary/20 pr-12"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-secondary-foreground transition-colors focus:outline-none"
+                >
+                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </button>
+              </div>
             </div>
           </div>
           <DialogFooter>
             <Button 
               className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl h-12"
               onClick={handleChangePassword}
-              disabled={isSavingPassword || !currentPassword || !newPassword || newPassword !== confirmPassword}
+              disabled={isSavingPassword || !newPassword || newPassword !== confirmPassword}
             >
               {isSavingPassword ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : null}
               Perbarui Password
