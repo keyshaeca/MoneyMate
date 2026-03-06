@@ -19,7 +19,8 @@ import {
   Eye,
   Trash2,
   X,
-  BarChart3
+  BarChart3,
+  BellRing
 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -120,6 +121,7 @@ export function DashboardSidebar() {
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     { name: 'Transaksi', href: '/dashboard/transactions', icon: ArrowLeftRight },
     { name: 'Grafik', href: '/dashboard/charts', icon: BarChart3 },
+    { name: 'Tagihan', href: '/dashboard/bill-reminders', icon: BellRing },
     { name: 'AI Insights', href: '/dashboard/ai-insights', icon: BrainCircuit },
   ];
 
