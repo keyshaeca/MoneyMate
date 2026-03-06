@@ -15,7 +15,8 @@ import {
   BarChart3,
   BellRing,
   Calculator,
-  Settings
+  Settings,
+  FileText
 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -59,6 +60,9 @@ export function DashboardSidebar() {
     { name: 'Admin Overview', href: '/admin', icon: LayoutDashboard },
     { name: 'Manajemen User', href: '/admin/users', icon: Users },
     { name: 'Semua Transaksi', href: '/admin/transactions', icon: ArrowLeftRight },
+    { name: 'Statistik', href: '/admin/stats', icon: BarChart3 },
+    { name: 'Semua Tagihan', href: '/admin/bills', icon: BellRing },
+    { name: 'Laporan', href: '/admin/reports', icon: FileText },
   ];
 
   const navItems = isAdmin ? adminNavItems : userNavItems;
@@ -77,7 +81,7 @@ export function DashboardSidebar() {
       <SidebarContent className="px-4">
         <SidebarGroup>
           <SidebarGroupLabel className="px-2 text-[10px] uppercase font-bold tracking-widest text-muted-foreground mb-4">
-            Menu Utama
+            {isAdmin ? 'Panel Admin' : 'Menu Utama'}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
@@ -120,7 +124,7 @@ export function DashboardSidebar() {
           <span className="text-sm">Logout</span>
         </Button>
         <p className="text-[10px] text-slate-300 text-center flex items-center justify-center gap-1">
-          MoneyMate v1.0
+          MoneyMate Admin v1.0
         </p>
       </SidebarFooter>
     </Sidebar>
