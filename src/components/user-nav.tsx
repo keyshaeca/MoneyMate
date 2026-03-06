@@ -3,7 +3,7 @@
 import { useRef, useState, useEffect } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { auth, db } from '@/lib/firebase';
-import { signOut } from 'firebase/auth';
+import { signOut, updatePassword } from 'firebase/auth';
 import { doc, updateDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { 
@@ -18,7 +18,8 @@ import {
   Trash2,
   X,
   Lock,
-  KeyRound
+  KeyRound,
+  ShieldAlert
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -41,12 +42,24 @@ export function UserNav() {
   const router = useRouter();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  // States for Profile Photo
   const [isUploading, setIsUploading] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  
+  // States for PIN
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
   const [newPin, setNewPin] = useState('');
   const [showNewPin, setShowNewPin] = useState(false);
   const [isSavingPin, setIsSavingPin] = useState(false);
+  
+  // States for Password
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [isSavingPassword, setIsSavingPassword] = useState(false);
+
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -147,6 +160,45 @@ export function UserNav() {
     }
   };
 
+  const handleChangePassword = async () => {
+    if (newPassword.length < 6) {
+      toast({ variant: "destructive", title: "Terlalu Pendek", description: "Password minimal 6 karakter." });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast({ variant: "destructive", title: "Mismatched", description: "Konfirmasi password tidak cocok." });
+      return;
+    }
+
+    const user = auth.currentUser;
+    if (!user) return;
+
+    setIsSavingPassword(true);
+    try {
+      await updatePassword(user, newPassword);
+      toast({ title: "Berhasil", description: "Password Anda telah diperbarui." });
+      setIsPasswordModalOpen(false);
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (error: any) {
+      if (error.code === 'auth/requires-recent-login') {
+        toast({ 
+          variant: "destructive", 
+          title: "Sesi Berakhir", 
+          description: "Untuk alasan keamanan, silakan logout dan login kembali untuk mengubah password." 
+        });
+      } else {
+        toast({ 
+          variant: "destructive", 
+          title: "Gagal", 
+          description: error.message || "Gagal mengubah password." 
+        });
+      }
+    } finally {
+      setIsSavingPassword(false);
+    }
+  };
+
   const previewOverlay = isPreviewOpen && mounted ? createPortal(
     <div 
       className="fixed inset-0 z-[9999] bg-black/95 flex flex-col items-center justify-center p-4 animate-in fade-in duration-300 backdrop-blur-sm"
@@ -234,6 +286,10 @@ export function UserNav() {
               <KeyRound className="mr-2 h-4 w-4" />
               <span>{profile?.pin ? 'Ubah PIN' : 'Pasang PIN'}</span>
             </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setIsPasswordModalOpen(true)}>
+              <Lock className="mr-2 h-4 w-4" />
+              <span>Ganti Password</span>
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={handleUploadClick}>
               <Camera className="mr-2 h-4 w-4" />
               <span>{profile?.photoURL ? 'Ganti Foto' : 'Tambah Foto'}</span>
@@ -255,6 +311,7 @@ export function UserNav() {
         </DropdownMenuContent>
       </DropdownMenu>
 
+      {/* PIN Security Modal */}
       <Dialog open={isPinModalOpen} onOpenChange={(open) => {
         setIsPinModalOpen(open);
         if (!open) {
@@ -265,7 +322,7 @@ export function UserNav() {
         <DialogContent className="sm:max-w-md rounded-[2rem]">
           <DialogHeader>
             <div className="w-12 h-12 bg-primary/20 rounded-2xl flex items-center justify-center mb-4">
-              <Lock className="w-6 h-6 text-primary" />
+              <ShieldCheck className="w-6 h-6 text-primary" />
             </div>
             <DialogTitle className="text-2xl font-headline font-bold text-slate-800">Keamanan PIN</DialogTitle>
             <DialogDescription className="font-medium text-slate-400">
@@ -313,6 +370,69 @@ export function UserNav() {
             >
               {isSavingPin ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : null}
               Simpan Keamanan
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Password Change Modal */}
+      <Dialog open={isPasswordModalOpen} onOpenChange={(open) => {
+        setIsPasswordModalOpen(open);
+        if (!open) {
+          setNewPassword('');
+          setConfirmPassword('');
+          setShowPassword(false);
+        }
+      }}>
+        <DialogContent className="sm:max-w-md rounded-[2rem]">
+          <DialogHeader>
+            <div className="w-12 h-12 bg-secondary/30 rounded-2xl flex items-center justify-center mb-4">
+              <KeyRound className="w-6 h-6 text-secondary-foreground" />
+            </div>
+            <DialogTitle className="text-2xl font-headline font-bold text-slate-800">Ganti Password</DialogTitle>
+            <DialogDescription className="font-medium text-slate-400">
+              Perbarui password akun Anda untuk keamanan tambahan.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Password Baru</label>
+              <div className="relative">
+                <Input 
+                  type={showPassword ? "text" : "password"} 
+                  placeholder="Minimal 6 karakter" 
+                  className="h-12 rounded-2xl border-slate-100 focus:ring-secondary/20 pr-12"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-secondary-foreground transition-colors focus:outline-none"
+                >
+                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </button>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Konfirmasi Password</label>
+              <Input 
+                type={showPassword ? "text" : "password"} 
+                placeholder="Ulangi password" 
+                className="h-12 rounded-2xl border-slate-100 focus:ring-secondary/20"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button 
+              className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl h-12"
+              onClick={handleChangePassword}
+              disabled={isSavingPassword || !newPassword || newPassword !== confirmPassword}
+            >
+              {isSavingPassword ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : null}
+              Perbarui Password
             </Button>
           </DialogFooter>
         </DialogContent>
