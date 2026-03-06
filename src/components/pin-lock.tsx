@@ -3,13 +3,14 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { Button } from '@/components/ui/button';
-import { ShieldCheck, Lock, Delete, Loader2 } from 'lucide-react';
+import { Lock, Delete, Eye, EyeOff, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function PinLock() {
   const { profile, setIsPinAuthenticated } = useAuth();
   const [pin, setPin] = useState('');
   const [error, setError] = useState(false);
+  const [showPin, setShowPin] = useState(false);
 
   useEffect(() => {
     if (pin.length === 4) {
@@ -17,6 +18,10 @@ export function PinLock() {
         setIsPinAuthenticated(true);
       } else {
         setError(true);
+        // Haptic feedback simulation
+        if (typeof window !== 'undefined' && window.navigator.vibrate) {
+          window.navigator.vibrate(200);
+        }
         setTimeout(() => {
           setPin('');
           setError(false);
@@ -36,36 +41,62 @@ export function PinLock() {
   };
 
   return (
-    <div className="fixed inset-0 z-[10000] bg-background flex flex-col items-center justify-center p-6 animate-in fade-in duration-500">
-      <div className="max-w-xs w-full space-y-12 text-center">
+    <div className="fixed inset-0 z-[10000] bg-[#FAFAFA] flex flex-col items-center justify-center p-6 animate-in fade-in duration-500 overflow-hidden">
+      {/* Decorative Pastel Background */}
+      <div className="absolute top-[-10%] left-[-10%] w-72 h-72 bg-primary/10 rounded-full blur-[100px] -z-10" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-80 h-80 bg-secondary/15 rounded-full blur-[120px] -z-10" />
+
+      <div className="max-w-xs w-full space-y-10 text-center relative z-10">
         <div className="space-y-4">
-          <div className="mx-auto w-16 h-16 bg-primary/20 rounded-3xl flex items-center justify-center text-primary animate-bounce shadow-lg shadow-primary/10">
-            <Lock className="w-8 h-8" />
+          <div className="mx-auto w-20 h-20 bg-white rounded-[2rem] flex items-center justify-center text-primary shadow-[0_10px_40px_rgba(0,0,0,0.05)] border border-white animate-bounce-slow">
+            <Lock className="w-10 h-10" />
           </div>
-          <div>
-            <h1 className="text-2xl font-headline font-bold text-slate-800 tracking-tight">PIN Diperlukan</h1>
-            <p className="text-sm text-slate-400 font-medium">Masukkan 4-digit PIN untuk masuk.</p>
+          <div className="space-y-1">
+            <h1 className="text-3xl font-headline font-bold text-slate-800 tracking-tight">PIN Diperlukan</h1>
+            <p className="text-sm text-slate-400 font-medium flex items-center justify-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-primary/40" />
+              Keamanan MoneyMate Aktif
+            </p>
           </div>
         </div>
 
-        <div className={cn("flex justify-center gap-4 py-4", error && "animate-shake")}>
-          {[0, 1, 2, 3].map((i) => (
-            <div 
-              key={i} 
-              className={cn(
-                "w-4 h-4 rounded-full border-2 transition-all duration-200",
-                pin.length > i ? "bg-primary border-primary scale-110" : "bg-transparent border-slate-200"
-              )} 
-            />
-          ))}
+        {/* PIN Display Area */}
+        <div className="relative group">
+          <div className={cn(
+            "flex justify-center items-center gap-6 py-6 transition-all duration-300",
+            error && "animate-shake text-destructive"
+          )}>
+            {[0, 1, 2, 3].map((i) => (
+              <div 
+                key={i} 
+                className={cn(
+                  "w-12 h-12 rounded-2xl border-2 flex items-center justify-center text-xl font-bold transition-all duration-300",
+                  pin.length > i 
+                    ? "bg-white border-primary text-primary shadow-[0_4px_12px_rgba(var(--primary),0.1)] scale-110" 
+                    : "bg-white/50 border-slate-100 text-transparent"
+                )}
+              >
+                {pin.length > i ? (showPin ? pin[i] : '•') : ''}
+              </div>
+            ))}
+          </div>
+          
+          <button 
+            onClick={() => setShowPin(!showPin)}
+            className="absolute -right-4 top-1/2 -translate-y-1/2 p-2 text-slate-300 hover:text-primary transition-colors focus:outline-none"
+            title={showPin ? "Sembunyikan PIN" : "Tampilkan PIN"}
+          >
+            {showPin ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+          </button>
         </div>
 
+        {/* Numpad */}
         <div className="grid grid-cols-3 gap-4">
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((num) => (
             <Button
               key={num}
               variant="outline"
-              className="h-16 rounded-2xl text-xl font-bold border-slate-100 hover:bg-primary/10 hover:border-primary transition-all active:scale-95 bg-white shadow-sm"
+              className="h-16 rounded-[1.5rem] text-2xl font-bold border-white bg-white/80 hover:bg-white hover:border-primary/20 hover:text-primary shadow-[0_4px_12px_rgba(0,0,0,0.02)] transition-all active:scale-90"
               onClick={() => handleKeyPress(num)}
             >
               {num}
@@ -74,14 +105,14 @@ export function PinLock() {
           <div />
           <Button
             variant="outline"
-            className="h-16 rounded-2xl text-xl font-bold border-slate-100 hover:bg-primary/10 hover:border-primary transition-all active:scale-95 bg-white shadow-sm"
+            className="h-16 rounded-[1.5rem] text-2xl font-bold border-white bg-white/80 hover:bg-white hover:border-primary/20 hover:text-primary shadow-[0_4px_12px_rgba(0,0,0,0.02)] transition-all active:scale-90"
             onClick={() => handleKeyPress('0')}
           >
             0
           </Button>
           <Button
             variant="ghost"
-            className="h-16 rounded-2xl border-none hover:bg-destructive/10 text-slate-400 hover:text-destructive transition-all active:scale-95"
+            className="h-16 rounded-[1.5rem] border-none hover:bg-destructive/10 text-slate-400 hover:text-destructive transition-all active:scale-90"
             onClick={handleDelete}
           >
             <Delete className="w-6 h-6" />
@@ -95,8 +126,15 @@ export function PinLock() {
           25% { transform: translateX(-8px); }
           75% { transform: translateX(8px); }
         }
+        @keyframes bounce-slow {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-10px); }
+        }
         .animate-shake {
           animation: shake 0.2s ease-in-out 0s 2;
+        }
+        .animate-bounce-slow {
+          animation: bounce-slow 3s ease-in-out infinite;
         }
       `}</style>
     </div>
