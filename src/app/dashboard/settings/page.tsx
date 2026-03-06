@@ -9,19 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { User, Palette, Loader2, Check, Sparkles } from 'lucide-react';
+import { User, Palette, Loader2, Check, Sparkles, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const THEME_OPTIONS: { id: AppTheme; name: string; color: string }[] = [
-  { id: 'pink', name: 'Pink Blossom', color: 'bg-[#FFD1DC]' },
-  { id: 'mint', name: 'Mint Fresh', color: 'bg-[#E0FFF0]' },
-  { id: 'lavender', name: 'Lavender Dream', color: 'bg-[#E6E6FA]' },
-  { id: 'ocean', { name: 'Ocean Blue', color: 'bg-[#D1EAF0]' }, id: 'ocean' as AppTheme },
-  { id: 'slate', name: 'Slate Cool', color: 'bg-[#DDE2E5]' },
-  { id: 'peach', name: 'Sunset Peach', color: 'bg-[#FFDAB9]' },
-];
-
-// Re-defining for correct type handling in map
 const THEMES: { id: AppTheme; name: string; color: string }[] = [
   { id: 'pink', name: 'Pink Blossom', color: 'bg-[#FFD1DC]' },
   { id: 'mint', name: 'Mint Fresh', color: 'bg-[#E0FFF0]' },
