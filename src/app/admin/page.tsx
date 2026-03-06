@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Users, CreditCard, Activity, Database, ArrowRight } from 'lucide-react';
+import { Users, CreditCard, Activity, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 export default function AdminOverview() {
@@ -29,7 +29,7 @@ export default function AdminOverview() {
         <p className="text-slate-500 mt-1 font-medium">Status sistem MoneyMate secara keseluruhan.</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card className="bg-white border-slate-100 shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-bold text-slate-600">Total Terdaftar</CardTitle>
@@ -69,38 +69,7 @@ export default function AdminOverview() {
             <p className="text-xs text-slate-400 mt-1 font-medium">Firebase Real-time</p>
           </CardContent>
         </Card>
-
-        <Card className="bg-white border-slate-100 shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-bold text-slate-600">Region</CardTitle>
-            <Database className="w-5 h-5 text-slate-400" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold font-headline text-slate-800">SEA</div>
-            <p className="text-xs text-slate-400 mt-1 font-medium">Firestore Cluster</p>
-          </CardContent>
-        </Card>
       </div>
-
-      <Card className="bg-white border-slate-100 shadow-sm">
-        <CardHeader>
-          <CardTitle className="text-slate-800">Log Aktivitas Sistem</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {[1, 2, 3].map((_, i) => (
-              <div key={i} className="flex items-center gap-4 p-4 bg-slate-50/50 rounded-lg border border-slate-100">
-                <div className="w-2 h-2 rounded-full bg-primary" />
-                <div className="flex-1">
-                  <p className="text-sm font-bold text-slate-700">Database Sync Successful</p>
-                  <p className="text-xs text-slate-500 font-medium">Otomatisasi pemeliharaan terjadwal selesai.</p>
-                </div>
-                <span className="text-xs text-slate-400 font-bold">Baru saja</span>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }
