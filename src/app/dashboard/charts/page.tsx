@@ -1,10 +1,11 @@
+
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/lib/auth-context';
-import { formatIDR } from '@/lib/format-currency';
+import { formatIDR, formatNumber } from '@/lib/format-currency';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from '@/components/ui/chart';
 import { Bar, BarChart, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 'recharts';
@@ -27,14 +28,11 @@ export default function ChartsPage() {
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const data = snapshot.docs.map(doc => doc.data());
       setTransactions(data);
-      setIsInitialLoading(false);
       setIsLoading(false);
     });
 
     return () => unsubscribe();
   }, [user]);
-
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
 
   const chartData = useMemo(() => {
     if (view === 'weekly') {
@@ -175,10 +173,10 @@ export default function ChartsPage() {
                   <YAxis 
                     axisLine={false} 
                     tickLine={false} 
-                    tickFormatter={(v) => `Rp${v/1000}k`}
+                    tickFormatter={(v) => formatNumber(v)}
                     tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                   />
-                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <ChartTooltip content={<ChartTooltipContent formatter={(v) => formatIDR(Number(v))} />} />
                   <ChartLegend content={<ChartLegendContent />} />
                   <Bar 
                     dataKey="income" 

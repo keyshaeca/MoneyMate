@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -12,7 +13,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/lib/auth-context';
-import { formatIDR } from '@/lib/format-currency';
+import { formatIDR, formatNumber, parseNumber } from '@/lib/format-currency';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -86,7 +87,7 @@ export default function BillRemindersPage() {
       await addDoc(collection(db, 'bill_reminders'), {
         userId: user.uid,
         name,
-        amount: Number(amount),
+        amount: parseNumber(amount),
         dueDate,
         createdAt: new Date().toISOString()
       });
@@ -116,6 +117,11 @@ export default function BillRemindersPage() {
     if (daysUntil < 0) return { label: 'Terlambat', color: 'text-destructive', bg: 'bg-destructive/10', icon: AlertTriangle };
     if (daysUntil <= 3) return { label: `Segera (${daysUntil} hari lagi)`, color: 'text-amber-600', bg: 'bg-amber-100', icon: Clock };
     return { label: `${daysUntil} hari lagi`, color: 'text-emerald-600', bg: 'bg-emerald-50', icon: CheckCircle2 };
+  };
+
+  const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formattedValue = formatNumber(e.target.value);
+    setAmount(formattedValue);
   };
 
   const upcomingNearBills = bills.filter(bill => {
@@ -170,10 +176,10 @@ export default function BillRemindersPage() {
                   <Label htmlFor="amount">Nominal (IDR)</Label>
                   <Input 
                     id="amount" 
-                    type="number" 
+                    type="text" 
                     placeholder="0" 
                     value={amount} 
-                    onChange={(e) => setAmount(e.target.value)} 
+                    onChange={handleAmountChange}
                     required 
                   />
                 </div>

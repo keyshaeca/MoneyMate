@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -6,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Calculator, Landmark, PiggyBank, Percent, ArrowRight } from 'lucide-react';
-import { formatIDR } from '@/lib/format-currency';
+import { formatIDR, formatNumber, parseNumber } from '@/lib/format-currency';
 
 export default function CalculatorPage() {
   // Loan Calculator State
@@ -27,7 +28,7 @@ export default function CalculatorPage() {
 
   // Loan Calculation
   const calculateLoan = () => {
-    const P = Number(loanAmount);
+    const P = parseNumber(loanAmount);
     const R = (Number(interestRate) / 100) / 12;
     const N = Number(tenure);
     if (!P || !R || !N) return 0;
@@ -37,8 +38,8 @@ export default function CalculatorPage() {
 
   // Savings Calculation
   const calculateSavingsContribution = () => {
-    const FV = Number(targetAmount);
-    const PV = Number(currentSavings);
+    const FV = parseNumber(targetAmount);
+    const PV = parseNumber(currentSavings);
     const R = (Number(savingsRate) / 100) / 12;
     const N = Number(monthsToGoal);
     if (!FV || !N) return 0;
@@ -52,7 +53,7 @@ export default function CalculatorPage() {
 
   // Simple Interest Calculation
   const calculateSimpleInterest = () => {
-    const P = Number(principal);
+    const P = parseNumber(principal);
     const R = Number(rate);
     const T = Number(time);
     const interest = (P * R * T) / 100;
@@ -95,7 +96,7 @@ export default function CalculatorPage() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label>Jumlah Pinjaman (IDR)</Label>
-                  <Input type="number" placeholder="10.000.000" value={loanAmount} onChange={(e) => setLoanAmount(e.target.value)} />
+                  <Input type="text" placeholder="10.000.000" value={loanAmount} onChange={(e) => setLoanAmount(formatNumber(e.target.value))} />
                 </div>
                 <div className="space-y-2">
                   <Label>Suku Bunga Tahunan (%)</Label>
@@ -115,7 +116,7 @@ export default function CalculatorPage() {
               </h2>
               <p className="text-slate-400 mt-4 text-sm font-medium">Total bunga dibayar selama tenor: <br/>
                 <span className="text-primary-foreground font-bold">
-                  {formatIDR((calculateLoan() * Number(tenure)) - Number(loanAmount))}
+                  {formatIDR((calculateLoan() * Number(tenure)) - parseNumber(loanAmount))}
                 </span>
               </p>
             </Card>
@@ -135,11 +136,11 @@ export default function CalculatorPage() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label>Target Capaian (IDR)</Label>
-                  <Input type="number" placeholder="50.000.000" value={targetAmount} onChange={(e) => setTargetAmount(e.target.value)} />
+                  <Input type="text" placeholder="50.000.000" value={targetAmount} onChange={(e) => setTargetAmount(formatNumber(e.target.value))} />
                 </div>
                 <div className="space-y-2">
                   <Label>Tabungan Saat Ini (IDR)</Label>
-                  <Input type="number" placeholder="0" value={currentSavings} onChange={(e) => setCurrentSavings(e.target.value)} />
+                  <Input type="text" placeholder="0" value={currentSavings} onChange={(e) => setCurrentSavings(formatNumber(e.target.value))} />
                 </div>
                 <div className="space-y-2">
                   <Label>Estimasi Bunga Tabungan /th (%)</Label>
@@ -175,7 +176,7 @@ export default function CalculatorPage() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label>Pokok (IDR)</Label>
-                  <Input type="number" placeholder="1.000.000" value={principal} onChange={(e) => setPrincipal(e.target.value)} />
+                  <Input type="text" placeholder="1.000.000" value={principal} onChange={(e) => setPrincipal(formatNumber(e.target.value))} />
                 </div>
                 <div className="space-y-2">
                   <Label>Suku Bunga /th (%)</Label>

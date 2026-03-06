@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -12,7 +13,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/lib/auth-context';
-import { formatIDR } from '@/lib/format-currency';
+import { formatIDR, formatNumber, parseNumber } from '@/lib/format-currency';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -80,7 +81,7 @@ export default function TransactionsPage() {
       await addDoc(collection(db, 'transactions'), {
         userId: user.uid,
         type,
-        nominal: Number(nominal),
+        nominal: parseNumber(nominal),
         category,
         date,
         note,
@@ -140,6 +141,11 @@ export default function TransactionsPage() {
     toast({ title: "Berhasil", description: "Data transaksi telah diekspor ke CSV." });
   };
 
+  const handleNominalChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formattedValue = formatNumber(e.target.value);
+    setNominal(formattedValue);
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div className="lg:col-span-1">
@@ -175,10 +181,10 @@ export default function TransactionsPage() {
                 <Label htmlFor="nominal">Nominal (IDR)</Label>
                 <Input 
                   id="nominal" 
-                  type="number" 
+                  type="text" 
                   placeholder="0" 
                   value={nominal} 
-                  onChange={(e) => setNominal(e.target.value)} 
+                  onChange={handleNominalChange}
                   required 
                 />
               </div>
