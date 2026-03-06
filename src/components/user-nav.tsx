@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { auth, db } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
@@ -29,6 +29,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { createPortal } from 'react-dom';
 
 export function UserNav() {
   const { profile } = useAuth();
@@ -37,6 +38,11 @@ export function UserNav() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -90,6 +96,44 @@ export function UserNav() {
     };
     reader.readAsDataURL(file);
   };
+
+  // Render the preview overlay using a Portal to ensure it covers the entire screen on mobile
+  const previewOverlay = isPreviewOpen && mounted ? createPortal(
+    <div 
+      className="fixed inset-0 z-[9999] bg-black/95 flex flex-col items-center justify-center p-4 animate-in fade-in duration-300 backdrop-blur-sm"
+      style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
+      onClick={() => setIsPreviewOpen(false)}
+    >
+      <div 
+        className="relative max-w-sm w-full aspect-square bg-white rounded-3xl overflow-hidden border-[12px] border-white shadow-2xl animate-in zoom-in-95 duration-300"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <img 
+          src={profile?.photoURL} 
+          alt="Profil Preview" 
+          className="w-full h-full object-cover"
+        />
+        <button 
+          onClick={() => setIsPreviewOpen(false)}
+          className="absolute top-4 right-4 bg-black/40 text-white p-2 rounded-full hover:bg-black/60 transition-colors z-[10000] backdrop-blur-md"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+      <div className="mt-8 text-center space-y-2 animate-in slide-in-from-bottom-4 duration-500 delay-150">
+        <h3 className="text-white font-headline font-bold text-2xl tracking-tight">{profile?.name}</h3>
+        <p className="text-white/60 text-sm font-medium">{profile?.email}</p>
+      </div>
+      <Button 
+        variant="outline" 
+        className="mt-10 rounded-full px-10 h-12 bg-white/10 text-white border-white/20 hover:bg-white/20 transition-all active:scale-95 font-bold"
+        onClick={() => setIsPreviewOpen(false)}
+      >
+        Tutup Preview
+      </Button>
+    </div>,
+    document.body
+  ) : null;
 
   return (
     <div className="flex items-center gap-4">
@@ -148,8 +192,8 @@ export function UserNav() {
             {profile?.photoURL && (
               <DropdownMenuItem 
                 onSelect={(e) => {
-                  // Small timeout to ensure the dropdown closes before showing the overlay
-                  setTimeout(() => setIsPreviewOpen(true), 100);
+                  // Ensure dropdown closes before triggering portal overlay
+                  setTimeout(() => setIsPreviewOpen(true), 150);
                 }}
               >
                 <Eye className="mr-2 h-4 w-4" />
@@ -176,37 +220,7 @@ export function UserNav() {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {isPreviewOpen && (
-        <div 
-          className="fixed inset-0 z-[9999] bg-black/90 flex flex-col items-center justify-center p-6 animate-in fade-in duration-300"
-          onClick={() => setIsPreviewOpen(false)}
-        >
-          <div 
-            className="relative max-w-lg w-full aspect-square bg-white rounded-full overflow-hidden border-8 border-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <img 
-              src={profile?.photoURL} 
-              alt="Profil Preview" 
-              className="w-full h-full object-cover"
-            />
-            <button 
-              onClick={() => setIsPreviewOpen(false)}
-              className="absolute top-4 right-4 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors z-50"
-            >
-              <X className="w-6 h-6" />
-            </button>
-          </div>
-          <p className="text-white mt-8 font-headline font-bold text-2xl">{profile?.name}</p>
-          <Button 
-            variant="outline" 
-            className="mt-6 rounded-full px-8 bg-white/10 text-white border-white/20 hover:bg-white/20"
-            onClick={() => setIsPreviewOpen(false)}
-          >
-            Tutup Preview
-          </Button>
-        </div>
-      )}
+      {previewOverlay}
     </div>
   );
 }
