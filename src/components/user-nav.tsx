@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   ShieldCheck,
   Eye,
+  EyeOff,
   Trash2,
   X,
   Lock,
@@ -44,6 +45,7 @@ export function UserNav() {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
   const [newPin, setNewPin] = useState('');
+  const [showNewPin, setShowNewPin] = useState(false);
   const [isSavingPin, setIsSavingPin] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -119,6 +121,7 @@ export function UserNav() {
       toast({ title: "Berhasil", description: "PIN keamanan telah diperbarui." });
       setIsPinModalOpen(false);
       setNewPin('');
+      setShowNewPin(false);
     } catch (error) {
       toast({ variant: "destructive", title: "Gagal", description: "Gagal menyimpan PIN." });
     } finally {
@@ -135,6 +138,8 @@ export function UserNav() {
       });
       toast({ title: "Berhasil", description: "PIN keamanan telah dihapus." });
       setIsPinModalOpen(false);
+      setNewPin('');
+      setShowNewPin(false);
     } catch (error) {
       toast({ variant: "destructive", title: "Gagal", description: "Gagal menghapus PIN." });
     } finally {
@@ -250,7 +255,13 @@ export function UserNav() {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <Dialog open={isPinModalOpen} onOpenChange={setIsPinModalOpen}>
+      <Dialog open={isPinModalOpen} onOpenChange={(open) => {
+        setIsPinModalOpen(open);
+        if (!open) {
+          setShowNewPin(false);
+          setNewPin('');
+        }
+      }}>
         <DialogContent className="sm:max-w-md rounded-[2rem]">
           <DialogHeader>
             <div className="w-12 h-12 bg-primary/20 rounded-2xl flex items-center justify-center mb-4">
@@ -264,14 +275,24 @@ export function UserNav() {
           <div className="space-y-4 py-4">
             <div className="space-y-2">
               <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">4-Digit PIN</label>
-              <Input 
-                type="password" 
-                maxLength={4} 
-                placeholder="****" 
-                className="text-center text-3xl tracking-[1.5rem] h-16 rounded-2xl border-slate-100 focus:ring-primary/20"
-                value={newPin}
-                onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
-              />
+              <div className="relative">
+                <Input 
+                  type={showNewPin ? "text" : "password"} 
+                  maxLength={4} 
+                  placeholder="****" 
+                  className="text-center text-3xl tracking-[1.5rem] h-16 rounded-2xl border-slate-100 focus:ring-primary/20 pr-12"
+                  value={newPin}
+                  onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewPin(!showNewPin)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-primary transition-colors focus:outline-none"
+                  title={showNewPin ? "Sembunyikan PIN" : "Tampilkan PIN"}
+                >
+                  {showNewPin ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </button>
+              </div>
             </div>
           </div>
           <DialogFooter className="flex-col sm:flex-row gap-3">
