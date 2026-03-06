@@ -19,7 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Trash2, PlusCircle, ArrowUpCircle, ArrowDownCircle, History, Calendar as CalendarIcon, Loader2 } from 'lucide-react';
+import { Trash2, PlusCircle, ArrowUpCircle, ArrowDownCircle, History, Calendar as CalendarIcon, Loader2, Download } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -105,6 +105,39 @@ export default function TransactionsPage() {
     } catch (error) {
       toast({ variant: "destructive", title: "Gagal", description: "Gagal menghapus transaksi." });
     }
+  };
+
+  const handleExportCSV = () => {
+    if (transactions.length === 0) {
+      toast({ variant: "destructive", title: "Gagal", description: "Tidak ada data untuk diekspor." });
+      return;
+    }
+
+    const headers = ["Tanggal", "Tipe", "Kategori", "Nominal", "Catatan"];
+    const rows = transactions.map(tx => [
+      format(new Date(tx.date), 'yyyy-MM-dd'),
+      tx.type,
+      tx.category,
+      tx.nominal,
+      tx.note || ""
+    ]);
+
+    const csvContent = [
+      headers.join(","),
+      ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `transaksi-moneymate-${format(new Date(), 'yyyy-MM-dd')}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toast({ title: "Berhasil", description: "Data transaksi telah diekspor ke CSV." });
   };
 
   return (
@@ -200,7 +233,19 @@ export default function TransactionsPage() {
             <History className="w-5 h-5 text-muted-foreground" />
             Riwayat Transaksi
           </h2>
-          <span className="text-xs font-medium px-3 py-1 bg-muted rounded-full border">{transactions.length} Data</span>
+          <div className="flex items-center gap-2">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={handleExportCSV} 
+              disabled={transactions.length === 0}
+              className="h-8 gap-2 rounded-full border-primary/20 hover:bg-primary/5 text-primary-foreground font-bold"
+            >
+              <Download className="w-4 h-4" />
+              Ekspor CSV
+            </Button>
+            <span className="text-xs font-medium px-3 py-1 bg-muted rounded-full border">{transactions.length} Data</span>
+          </div>
         </div>
 
         <div className="space-y-3">
