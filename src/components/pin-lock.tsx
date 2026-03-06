@@ -41,21 +41,21 @@ export function PinLock() {
   };
 
   return (
-    <div className="fixed inset-0 z-[10000] bg-[#FAFAFA] flex flex-col items-center justify-center p-8 animate-in fade-in duration-500 overflow-hidden">
+    <div className="fixed inset-0 z-[10000] bg-[#FAFAFA] flex items-center justify-center p-4 animate-in fade-in duration-500 overflow-hidden">
       {/* Decorative Pastel Background */}
       <div className="absolute top-[-10%] left-[-10%] w-72 h-72 bg-primary/10 rounded-full blur-[100px] -z-10" />
       <div className="absolute bottom-[-10%] right-[-10%] w-80 h-80 bg-secondary/15 rounded-full blur-[120px] -z-10" />
 
-      <div className="max-w-xs w-full flex flex-col items-center gap-y-12 md:gap-y-16 text-center relative z-10 py-10">
+      <div className="max-w-xs w-full flex flex-col items-center gap-y-8 md:gap-y-10 text-center relative z-10">
         {/* Header Section */}
-        <div className="space-y-6">
-          <div className="mx-auto w-20 h-20 bg-white rounded-[2rem] flex items-center justify-center text-primary shadow-[0_10px_40px_rgba(0,0,0,0.05)] border border-white animate-bounce-slow">
-            <Lock className="w-10 h-10" />
+        <div className="space-y-4">
+          <div className="mx-auto w-16 h-16 bg-white rounded-[1.5rem] flex items-center justify-center text-primary shadow-[0_10px_40px_rgba(0,0,0,0.05)] border border-white animate-bounce-slow">
+            <Lock className="w-8 h-8" />
           </div>
-          <div className="space-y-2">
-            <h1 className="text-3xl font-headline font-bold text-slate-800 tracking-tight">PIN Diperlukan</h1>
-            <p className="text-sm text-slate-400 font-medium flex items-center justify-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-primary/40" />
+          <div className="space-y-1">
+            <h1 className="text-2xl font-headline font-bold text-slate-800 tracking-tight">PIN Diperlukan</h1>
+            <p className="text-xs text-slate-400 font-medium flex items-center justify-center gap-1.5">
+              <Sparkles className="w-3 h-3 text-primary/40" />
               Keamanan MoneyMate Aktif
             </p>
           </div>
@@ -64,14 +64,14 @@ export function PinLock() {
         {/* PIN Display Area */}
         <div className="w-full relative px-4">
           <div className={cn(
-            "flex justify-center items-center gap-5 transition-all duration-300",
+            "flex justify-center items-center gap-4 transition-all duration-300",
             error && "animate-shake text-destructive"
           )}>
             {[0, 1, 2, 3].map((i) => (
               <div 
                 key={i} 
                 className={cn(
-                  "w-12 h-12 rounded-2xl border-2 flex items-center justify-center text-xl font-bold transition-all duration-300",
+                  "w-10 h-10 rounded-xl border-2 flex items-center justify-center text-xl font-bold transition-all duration-300",
                   pin.length > i 
                     ? "bg-white border-primary text-primary shadow-[0_8px_20px_rgba(var(--primary),0.1)] scale-110" 
                     : "bg-white/60 border-slate-100 text-transparent"
@@ -84,20 +84,20 @@ export function PinLock() {
           
           <button 
             onClick={() => setShowPin(!showPin)}
-            className="absolute -right-2 top-1/2 -translate-y-1/2 p-2 text-slate-300 hover:text-primary transition-colors focus:outline-none"
+            className="absolute -right-0 top-1/2 -translate-y-1/2 p-2 text-slate-300 hover:text-primary transition-colors focus:outline-none"
             title={showPin ? "Sembunyikan PIN" : "Tampilkan PIN"}
           >
-            {showPin ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+            {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
 
         {/* Numpad Section */}
-        <div className="grid grid-cols-3 gap-4 w-full">
+        <div className="grid grid-cols-3 gap-3 w-full">
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((num) => (
             <Button
               key={num}
               variant="outline"
-              className="h-16 rounded-[1.5rem] text-2xl font-bold border-white bg-white/80 hover:bg-white hover:border-primary/20 hover:text-primary shadow-[0_4px_12px_rgba(0,0,0,0.02)] transition-all active:scale-90"
+              className="h-14 rounded-[1.25rem] text-xl font-bold border-white bg-white/80 hover:bg-white hover:border-primary/20 hover:text-primary shadow-[0_4px_12px_rgba(0,0,0,0.02)] transition-all active:scale-90"
               onClick={() => handleKeyPress(num)}
             >
               {num}
@@ -108,17 +108,17 @@ export function PinLock() {
           </div>
           <Button
             variant="outline"
-            className="h-16 rounded-[1.5rem] text-2xl font-bold border-white bg-white/80 hover:bg-white hover:border-primary/20 hover:text-primary shadow-[0_4px_12px_rgba(0,0,0,0.02)] transition-all active:scale-90"
+            className="h-14 rounded-[1.25rem] text-xl font-bold border-white bg-white/80 hover:bg-white hover:border-primary/20 hover:text-primary shadow-[0_4px_12px_rgba(0,0,0,0.02)] transition-all active:scale-90"
             onClick={() => handleKeyPress('0')}
           >
             0
           </Button>
           <Button
             variant="ghost"
-            className="h-16 rounded-[1.5rem] border-none hover:bg-destructive/10 text-slate-400 hover:text-destructive transition-all active:scale-90 flex items-center justify-center"
+            className="h-14 rounded-[1.25rem] border-none hover:bg-destructive/10 text-slate-400 hover:text-destructive transition-all active:scale-90 flex items-center justify-center"
             onClick={handleDelete}
           >
-            <Delete className="w-6 h-6" />
+            <Delete className="w-5 h-5" />
           </Button>
         </div>
       </div>
