@@ -13,31 +13,42 @@ export function PinLock() {
   const [showPin, setShowPin] = useState(false);
 
   useEffect(() => {
+    let timer: NodeJS.Timeout;
+    
     if (pin.length === 4) {
       if (pin === profile?.pin) {
-        setIsPinAuthenticated(true);
+        // Success: 300ms delay before entering dashboard
+        timer = setTimeout(() => {
+          setIsPinAuthenticated(true);
+        }, 300);
       } else {
         setError(true);
         // Haptic feedback simulation
         if (typeof window !== 'undefined' && window.navigator.vibrate) {
           window.navigator.vibrate(200);
         }
-        setTimeout(() => {
+        timer = setTimeout(() => {
           setPin('');
           setError(false);
         }, 500);
       }
     }
+
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, [pin, profile?.pin, setIsPinAuthenticated]);
 
   const handleKeyPress = (num: string) => {
-    if (pin.length < 4) {
+    if (pin.length < 4 && !error) {
       setPin(prev => prev + num);
     }
   };
 
   const handleDelete = () => {
-    setPin(prev => prev.slice(0, -1));
+    if (!error) {
+      setPin(prev => prev.slice(0, -1));
+    }
   };
 
   return (
